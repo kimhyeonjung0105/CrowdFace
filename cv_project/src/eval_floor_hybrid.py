@@ -1,6 +1,6 @@
 """바닥 칸 밀도·경보 비교 (HT21-03): 머리 탐지만 vs 밀도 지도 + 머리 크기 직선으로 발 위치 vs 1판 결합.
 
-usage: python src/eval_floor_hybrid.py         (2프레임마다 1장, 500장)
+usage: python src/eval_floor_hybrid.py [N]     (2프레임마다 1장, 500장 / N을 주면 앞 N장만)
 왜: 사진 단위 인원(eval_hybrid.py)보다 우리 시스템에 중요한 것은 '바닥 2m 칸의 ㎡당 밀도와 경보'.
 밀도 지도는 '화면 위치마다 몇 명'만 알고 발이 바닥 어디인지 모른다 →
   우리 머리 탐지로 '화면 높이 y에서 머리 높이 h(y)' 직선을 맞추고(hybrid_count.head_size_line),
@@ -13,6 +13,7 @@ import hybrid_count as H
 from crowd_alarm import Floor, Smoother, Alarm, set_levels, level_of
 from ultralytics import YOLO
 seq = ROOT / "data/ht21/HT21/train/HT21-03"; imgs = sorted((seq / "img1").glob("*.jpg"))[::2]; fps = 12.5
+if len(sys.argv) > 1: imgs = imgs[:int(sys.argv[1])]          # 점검용: 앞 N장만 (overnight.py --check)
 gt = np.loadtxt(seq / "gt/gt.txt", delimiter=","); gt = gt[gt[:, 7] <= 3]
 cfg = json.loads((seq / "img1.floor.json").read_text(encoding="utf-8")); fl = Floor(cfg["floor"], cfg["size"])
 DM = H.DensityMap(); m = YOLO(str(ROOT / "models/head_ht21.pt"))

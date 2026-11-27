@@ -1,6 +1,10 @@
 """머리 탐지 학습 (추가 기능 Y①) — 이 PC의 GPU(RTX 4070)로 학습.
 
-usage: python src/train_head.py base|p2|ht21 [epochs=30] [imgsz=960] [batch=16]
+usage: python src/train_head.py base|p2|ht21|mix|y26 [epochs=30] [imgsz=960] [batch=16]
+  y26  : 비교 실험. YOLO26n(COCO, NMS 없는 end2end 구조)에서 base와 같은 조건으로 학습 → models/head_y26.pt
+         예: python src/train_head.py y26 30 960 16   (X 전신 탐지는 그대로 YOLO11)
+  mix  : head_base.pt에서 시작해 CrowdHuman 일부 + HT21을 섞어 추가 학습 → models/head_mix.pt
+         데이터는 먼저 python src/make_mix.py 로 만든다. 예: python src/train_head.py mix 10 960 8
   ht21 : head_base.pt에서 시작해 HT21 현장 영상(위에서 내려다본 군중)으로 추가 학습(파인튜닝) → models/head_ht21.pt
          데이터는 먼저 python src/convert_ht21.py 로 만든다.
   base : 원본 YOLO11n 구조. yolo11n.pt(COCO)를 불러오면 Ultralytics가 Detect 층의 클래스 출력만
@@ -34,14 +38,27 @@ def main():
         data = DATA
         if kind == "base":
             model = YOLO(str(MODELS / "yolo11n.pt"))
+        elif kind == "y26":    # 비교용: 최신 YOLO26n(COCO)에서 같은 조건으로 학습. NMS 없는 구조(end2end)가 겹친 머리에 나은지 본다
+            model = YOLO(str(MODELS / "yolo26n.pt"))
         elif kind == "p2":
             model = YOLO(str(MODELS / "head_p2.yaml")).load(str(MODELS / "yolo11n.pt"))
-        else:   # ht21: CrowdHuman으로 배운 head_base에서 시작해 위에서 내려다본 거리 영상(HT21-01·02·04)으로 추가 학습
+        elif kind == "ht21":   # CrowdHuman으로 배운 head_base에서 시작해 위에서 내려다본 거리 영상(HT21-01·02·04)으로 추가 학습
             model = YOLO(str(MODELS / "head_base.pt"))
             data = ROOT / "data" / "ht21_yolo" / "ht21.yaml"            # src/convert_ht21.py가 만듦 (HT21-03은 시험용이라 제외)
+        else:   # mix: head_ht21이 HT21 장소에 쏠린 문제(검증 90% vs 시험 66%) → CrowdHuman 일부 + HT21을 섞어 head_base에서 다시 추가 학습
+            model = YOLO(str(MODELS / "head_base.pt"))
+            data = ROOT / "data" / "mix_yolo" / "mix.yaml"              # src/make_mix.py가 만듦 (라벨 정리 포함)
+        extra = {}
+        if kind == "mix":
+            # hsv_v 0.4→0.6: 밝기를 더 크게 흔들어 어두운 뒤통수·그늘진 머리를 더 보게 함 (시연 영상에서 놓친 주원인)
+            # scale 0.5→0.6: 확대·축소 폭을 넓혀 카메라 높이가 다른 장소에도 통하게 함
+            # workers 2: 게임 등과 같이 쓸 때 CPU·메모리 부담을 줄임
+            extra = dict(hsv_v=0.6, scale=0.6, workers=2)
         # max_det: 검증 때 한 장에 300개까지만 보는 기본값 → HT21은 한 장에 300명 넘는 사진이 있어 늘림
-        model.train(data=str(data), epochs=epochs, imgsz=imgsz, batch=batch, device=0, max_det=1000,
+        args = dict(data=str(data), epochs=epochs, imgsz=imgsz, batch=batch, device=0, max_det=1000,
                     workers=4, project=str(PROJECT), name=name, exist_ok=True, seed=0)
+        args.update(extra)
+        model.train(**args)
 
     best = PROJECT / name / "weights" / "best.pt"
     shutil.copy(best, MODELS / f"{name}.pt")

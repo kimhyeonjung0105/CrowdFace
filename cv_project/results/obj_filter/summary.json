@@ -1,0 +1,786 @@
+{
+ "HT21-01": {
+  "gt_kind": "head",
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 46.92,
+    "gt_mean": 49.9,
+    "MAE": 3.54,
+    "ratio": 0.9402805611222445,
+    "precision": 0.9040920716112532,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8501002004008016
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 46.92,
+    "gt_mean": 49.9,
+    "MAE": 3.54,
+    "ratio": 0.9402805611222445,
+    "precision": 0.9040920716112532,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8501002004008016
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 46.92,
+    "gt_mean": 49.9,
+    "MAE": 3.54,
+    "ratio": 0.9402805611222445,
+    "precision": 0.9040920716112532,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8501002004008016
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 46.92,
+    "gt_mean": 49.9,
+    "MAE": 3.54,
+    "ratio": 0.9402805611222445,
+    "precision": 0.9040920716112532,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8501002004008016
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 46.92,
+    "gt_mean": 49.9,
+    "MAE": 3.54,
+    "ratio": 0.9402805611222445,
+    "precision": 0.9040920716112532,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8501002004008016
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.02,
+    "count_mean": 46.9,
+    "gt_mean": 49.9,
+    "MAE": 3.56,
+    "ratio": 0.9398797595190381,
+    "precision": 0.9044776119402985,
+    "removed_true": 0,
+    "removed": 1,
+    "recall": 0.8501002004008016
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 46.92,
+    "gt_mean": 49.9,
+    "MAE": 3.54,
+    "ratio": 0.9402805611222445,
+    "precision": 0.9040920716112532,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8501002004008016
+   }
+  }
+ },
+ "HT21-02": {
+  "gt_kind": "head",
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 225.22,
+    "gt_mean": 221.2,
+    "MAE": 5.9,
+    "ratio": 1.0181735985533453,
+    "precision": 0.887665393837137,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.9037974683544304
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 225.22,
+    "gt_mean": 221.2,
+    "MAE": 5.9,
+    "ratio": 1.0181735985533453,
+    "precision": 0.887665393837137,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.9037974683544304
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 225.22,
+    "gt_mean": 221.2,
+    "MAE": 5.9,
+    "ratio": 1.0181735985533453,
+    "precision": 0.887665393837137,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.9037974683544304
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 225.22,
+    "gt_mean": 221.2,
+    "MAE": 5.9,
+    "ratio": 1.0181735985533453,
+    "precision": 0.887665393837137,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.9037974683544304
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 225.22,
+    "gt_mean": 221.2,
+    "MAE": 5.9,
+    "ratio": 1.0181735985533453,
+    "precision": 0.887665393837137,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.9037974683544304
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.06,
+    "count_mean": 225.16,
+    "gt_mean": 221.2,
+    "MAE": 5.96,
+    "ratio": 1.0179023508137433,
+    "precision": 0.8876354592289927,
+    "removed_true": 3,
+    "removed": 3,
+    "recall": 0.9035262206148282
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 225.22,
+    "gt_mean": 221.2,
+    "MAE": 5.9,
+    "ratio": 1.0181735985533453,
+    "precision": 0.887665393837137,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.9037974683544304
+   }
+  }
+ },
+ "HT21-03": {
+  "gt_kind": "head",
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 258.82,
+    "gt_mean": 254.4,
+    "MAE": 7.98,
+    "ratio": 1.017374213836478,
+    "precision": 0.8343250135229117,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8488207547169812
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 258.82,
+    "gt_mean": 254.4,
+    "MAE": 7.98,
+    "ratio": 1.017374213836478,
+    "precision": 0.8343250135229117,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8488207547169812
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 258.82,
+    "gt_mean": 254.4,
+    "MAE": 7.98,
+    "ratio": 1.017374213836478,
+    "precision": 0.8343250135229117,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8488207547169812
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 258.82,
+    "gt_mean": 254.4,
+    "MAE": 7.98,
+    "ratio": 1.017374213836478,
+    "precision": 0.8343250135229117,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8488207547169812
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 258.82,
+    "gt_mean": 254.4,
+    "MAE": 7.98,
+    "ratio": 1.017374213836478,
+    "precision": 0.8343250135229117,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8488207547169812
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 258.82,
+    "gt_mean": 254.4,
+    "MAE": 7.98,
+    "ratio": 1.017374213836478,
+    "precision": 0.8343250135229117,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8488207547169812
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 258.82,
+    "gt_mean": 254.4,
+    "MAE": 7.98,
+    "ratio": 1.017374213836478,
+    "precision": 0.8343250135229117,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8488207547169812
+   }
+  }
+ },
+ "HT21-04": {
+  "gt_kind": "head",
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 171.02,
+    "gt_mean": 175.4,
+    "MAE": 6.82,
+    "ratio": 0.9750285062713797,
+    "precision": 0.881768214243948,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8597491448118586
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 171.02,
+    "gt_mean": 175.4,
+    "MAE": 6.82,
+    "ratio": 0.9750285062713797,
+    "precision": 0.881768214243948,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8597491448118586
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 171.02,
+    "gt_mean": 175.4,
+    "MAE": 6.82,
+    "ratio": 0.9750285062713797,
+    "precision": 0.881768214243948,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8597491448118586
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 171.02,
+    "gt_mean": 175.4,
+    "MAE": 6.82,
+    "ratio": 0.9750285062713797,
+    "precision": 0.881768214243948,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8597491448118586
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 171.02,
+    "gt_mean": 175.4,
+    "MAE": 6.82,
+    "ratio": 0.9750285062713797,
+    "precision": 0.881768214243948,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8597491448118586
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 171.02,
+    "gt_mean": 175.4,
+    "MAE": 6.82,
+    "ratio": 0.9750285062713797,
+    "precision": 0.881768214243948,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8597491448118586
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 171.02,
+    "gt_mean": 175.4,
+    "MAE": 6.82,
+    "ratio": 0.9750285062713797,
+    "precision": 0.881768214243948,
+    "removed_true": 0,
+    "removed": 0,
+    "recall": 0.8597491448118586
+   }
+  }
+ },
+ "HT21-11": {
+  "gt_kind": null,
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 59.5
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 59.5
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 59.5
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 59.5
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 59.5
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 59.5
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 59.5
+   }
+  }
+ },
+ "HT21-12": {
+  "gt_kind": null,
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 188.96
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 188.96
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 188.96
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.06,
+    "count_mean": 188.9
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.02,
+    "count_mean": 188.94
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.06,
+    "count_mean": 188.9
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.02,
+    "count_mean": 188.94
+   }
+  }
+ },
+ "HT21-13": {
+  "gt_kind": null,
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 259.14
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 259.14
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 259.14
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.18,
+    "count_mean": 258.96
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.12,
+    "count_mean": 259.02
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.2,
+    "count_mean": 258.94
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.12,
+    "count_mean": 259.02
+   }
+  }
+ },
+ "HT21-14": {
+  "gt_kind": null,
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 237.1
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 237.1
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 237.1
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 237.1
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 237.1
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 237.1
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 237.1
+   }
+  }
+ },
+ "HT21-15": {
+  "gt_kind": null,
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 141.46
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.12,
+    "count_mean": 141.34
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 141.46
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.26,
+    "count_mean": 141.2
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 141.46
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.26,
+    "count_mean": 141.2
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 141.46
+   }
+  }
+ },
+ "MOT20-02": {
+  "gt_kind": "body",
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 53.34,
+    "gt_mean": 55.08,
+    "MAE": 4.1,
+    "ratio": 0.9684095860566448,
+    "precision": 0.9025121859767529,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 53.34,
+    "gt_mean": 55.08,
+    "MAE": 4.1,
+    "ratio": 0.9684095860566448,
+    "precision": 0.9025121859767529,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 53.34,
+    "gt_mean": 55.08,
+    "MAE": 4.1,
+    "ratio": 0.9684095860566448,
+    "precision": 0.9025121859767529,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 53.34,
+    "gt_mean": 55.08,
+    "MAE": 4.1,
+    "ratio": 0.9684095860566448,
+    "precision": 0.9025121859767529,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 53.34,
+    "gt_mean": 55.08,
+    "MAE": 4.1,
+    "ratio": 0.9684095860566448,
+    "precision": 0.9025121859767529,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 53.34,
+    "gt_mean": 55.08,
+    "MAE": 4.1,
+    "ratio": 0.9684095860566448,
+    "precision": 0.9025121859767529,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 53.34,
+    "gt_mean": 55.08,
+    "MAE": 4.1,
+    "ratio": 0.9684095860566448,
+    "precision": 0.9025121859767529,
+    "removed_true": 0,
+    "removed": 0
+   }
+  }
+ },
+ "MOT20-03": {
+  "gt_kind": "body",
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 131.1,
+    "gt_mean": 130.62,
+    "MAE": 7.88,
+    "ratio": 1.00367478180983,
+    "precision": 0.864836003051106,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 131.1,
+    "gt_mean": 130.62,
+    "MAE": 7.88,
+    "ratio": 1.00367478180983,
+    "precision": 0.864836003051106,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 131.1,
+    "gt_mean": 130.62,
+    "MAE": 7.88,
+    "ratio": 1.00367478180983,
+    "precision": 0.864836003051106,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 131.1,
+    "gt_mean": 130.62,
+    "MAE": 7.88,
+    "ratio": 1.00367478180983,
+    "precision": 0.864836003051106,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 131.1,
+    "gt_mean": 130.62,
+    "MAE": 7.88,
+    "ratio": 1.00367478180983,
+    "precision": 0.864836003051106,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 131.1,
+    "gt_mean": 130.62,
+    "MAE": 7.88,
+    "ratio": 1.00367478180983,
+    "precision": 0.864836003051106,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 131.1,
+    "gt_mean": 130.62,
+    "MAE": 7.88,
+    "ratio": 1.00367478180983,
+    "precision": 0.864836003051106,
+    "removed_true": 0,
+    "removed": 0
+   }
+  }
+ },
+ "MOT20-05": {
+  "gt_kind": "body",
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 202.48,
+    "gt_mean": 195.4,
+    "MAE": 8.52,
+    "ratio": 1.0362333674513817,
+    "precision": 0.8563808771236665,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 202.48,
+    "gt_mean": 195.4,
+    "MAE": 8.52,
+    "ratio": 1.0362333674513817,
+    "precision": 0.8563808771236665,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 202.48,
+    "gt_mean": 195.4,
+    "MAE": 8.52,
+    "ratio": 1.0362333674513817,
+    "precision": 0.8563808771236665,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 202.48,
+    "gt_mean": 195.4,
+    "MAE": 8.52,
+    "ratio": 1.0362333674513817,
+    "precision": 0.8563808771236665,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 202.48,
+    "gt_mean": 195.4,
+    "MAE": 8.52,
+    "ratio": 1.0362333674513817,
+    "precision": 0.8563808771236665,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 202.48,
+    "gt_mean": 195.4,
+    "MAE": 8.52,
+    "ratio": 1.0362333674513817,
+    "precision": 0.8563808771236665,
+    "removed_true": 0,
+    "removed": 0
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 202.48,
+    "gt_mean": 195.4,
+    "MAE": 8.52,
+    "ratio": 1.0362333674513817,
+    "precision": 0.8563808771236665,
+    "removed_true": 0,
+    "removed": 0
+   }
+  }
+ },
+ "MOT20-04": {
+  "gt_kind": null,
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 162.14
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 162.14
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 162.14
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 162.14
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 162.14
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 162.14
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 0.0,
+    "count_mean": 162.14
+   }
+  }
+ },
+ "MOT20-08": {
+  "gt_kind": null,
+  "rules": {
+   "없음": {
+    "removed_per_frame": 0.0,
+    "count_mean": 113.5
+   },
+   "가구 (사물≥0.25)": {
+    "removed_per_frame": 0.16,
+    "count_mean": 113.34
+   },
+   "가구 (사물≥0.4)": {
+    "removed_per_frame": 0.02,
+    "count_mean": 113.48
+   },
+   "가구+우산 (사물≥0.25)": {
+    "removed_per_frame": 2.84,
+    "count_mean": 110.66
+   },
+   "가구+우산 (사물≥0.4)": {
+    "removed_per_frame": 1.78,
+    "count_mean": 111.72
+   },
+   "가구+우산+가방 (사물≥0.25)": {
+    "removed_per_frame": 2.84,
+    "count_mean": 110.66
+   },
+   "가구+우산+가방 (사물≥0.4)": {
+    "removed_per_frame": 1.78,
+    "count_mean": 111.72
+   }
+  }
+ }
+}

@@ -20,7 +20,7 @@ ROOT = _pl.Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "ht21" / "HT21" / "train"
 OUT = ROOT / "data" / "ht21_yolo"
 GRAY = (114, 114, 114)
-STEP = int(sys.argv[1]) if len(sys.argv) > 1 else 5
+STEP = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 5   # 다른 코드가 import할 때 그쪽 인자를 잘못 읽지 않게
 
 
 def convert(seq, frames, subset):

@@ -27,11 +27,15 @@ MODELS = {   # 이름: (가중치, 신뢰도 기준, 클래스, 입력 크기 �
     "head_p2": ("head_p2.pt", COUNT_CONF, None, None),
     # 현장 영상 추가 학습(HT21-01·02·04). 기준 0.20은 HT21-02 뒤 20%(검증)에서 calib_conf.py로 정한 값 — 시험 영상 03은 안 씀
     "head_ht21": ("head_ht21.pt", 0.20, None, None),
+    # 현장 적응(HT21-03 0~15초 학습). 기준 0.17은 16~24초에서 '센 합 = 정답 합'으로 정한 값 (overnight E1·E10) → 같은 장소라 '처음 보는 장소' 성능은 아님
+    "n_site_all": ("n_site_all.pt", 0.17, None, None),
+    "n_site_mix": ("n_site_mix.pt", 0.17, None, None),     # 최종 후보: 현장 + HT21 + CrowdHuman 섞어 학습(잊지 않음)
 }
 MODELS = {k: v for k, v in MODELS.items() if (ROOT / "models" / v[0]).exists()}
 NAME = {"gt": "정답", "body": "전신 YOLO (기존 X)", "body_1920": "전신 YOLO, 입력 1920", "head_base": "머리 · 원본 구조",
-        "head_p2": "머리 · P2 구조 (직접 수정)", "head_ht21": "머리 · 현장 영상 추가 학습"}
-COLOR = {"gt": "#3d3d3d", "body": "#2a78d6", "body_1920": "#8fb8ea", "head_base": "#eb6834", "head_p2": "#1baf7a", "head_ht21": "#8a4fd3"}
+        "head_p2": "머리 · P2 구조 (직접 수정)", "head_ht21": "머리 · 현장 영상 추가 학습",
+        "n_site_all": "머리 · 현장 적응", "n_site_mix": "머리 · 현장 적응 + 섞어 학습"}
+COLOR = {"gt": "#3d3d3d", "body": "#2a78d6", "body_1920": "#8fb8ea", "head_base": "#eb6834", "head_p2": "#1baf7a", "head_ht21": "#8a4fd3", "n_site_all": "#c0392b", "n_site_mix": "#d4a017"}
 DEMO = (1.0, 1.33, 1.67)   # 시연 모드 기준 = 서울시 기준(3·4·5)의 1/3. 실제 영상이 주의 단계에 못 미쳐 경보 로직을 시험하려고 씀
 FOOT = 6.0   # 예전 가정값(다른 평가 코드가 가져다 씀). 이 평가는 foot_calib.py로 출처마다 따로 잰 배수를 쓴다
 
@@ -49,7 +53,8 @@ def feet_from(boxes, kind, foot=None):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("seq"); ap.add_argument("--step", type=int, default=1)
-    ap.add_argument("--imgsz", type=int, default=960); a = ap.parse_args()
+    ap.add_argument("--imgsz", type=int, default=960)
+    ap.add_argument("--out", default=str(ROOT / "results" / "eval_video"), help="결과 폴더 (점검 때 다른 곳에 쓰려고)"); a = ap.parse_args()
     seq = _pl.Path(a.seq); name = seq.name
     imgs = sorted((seq / "img1").glob("*.jpg"))[::a.step]
     fps = 25.0 / a.step
@@ -127,7 +132,7 @@ def main():
     set_levels((3, 4, 5))
     res["series"] = {k: {x: [float(v) for v in vals] for x, vals in rec[k].items()} for k in rec}   # 프레임별 값 (그래프·보고서용)
 
-    out = ROOT / "results" / "eval_video"; out.mkdir(parents=True, exist_ok=True)
+    out = _pl.Path(a.out); out.mkdir(parents=True, exist_ok=True)
     (out / f"{name}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=lambda o: o.item()), encoding="utf-8")
     plot(rec, fps, out, name, floor)
     print("저장:", out / f"{name}.json")

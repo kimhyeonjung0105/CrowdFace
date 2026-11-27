@@ -1,0 +1,5 @@
+C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\make_general.py:55: UserWarning: loadtxt: input contained no data: "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\data\jhu\jhu_crowd_v2.0\train\gt\1495.txt"
+  g = np.loadtxt(JHU / split / "gt" / f"{f}.txt", ndmin=2).reshape(-1, 6)
+C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\make_general.py:55: UserWarning: loadtxt: input contained no data: "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\data\jhu\jhu_crowd_v2.0\train\gt\1564.txt"
+  g = np.loadtxt(JHU / split / "gt" / f"{f}.txt", ndmin=2).reshape(-1, 6)
+{"CrowdHuman train": 15000, "CrowdHuman val": 1000, "HT21 train": 817, "HT21 val": 133, "JHU train (장, 머리)": [2154, 408252], "JHU val (장, 머리)": [482, 89299], "배경 조각": 1500}

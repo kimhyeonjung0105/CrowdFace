@@ -14,8 +14,9 @@ usage:
                             발까지 보이는 사람을 찾아 이 카메라·이 머리 모델 기준 배수를 잰다(foot_calib.py).
                             숫자를 주면 그 값(예전 가정 6), 바로 위에서 찍으면 0
   --max-sec N               영상 앞부분 N초만 처리 (시험용)
-  --levels 3,4,5            주의·경계·심각 기준(서울시). 실제 영상이 기준에 못 미칠 때 경보 동작을 보이려면
-                            낮춘 기준(예: 1.5,2,2.5)을 쓰고, 화면에 '시연용 기준'으로 표시된다
+  --levels 3,5              위험 단계 기준(㎡당 명). 기본 = 행정안전부 다중운집인파사고 안전관리 가이드라인('24.9)
+                            실외 수용능력 '주의 3~4인 · 위험 5인'. 숫자 3개면 서울시 방식(예: 3,4,5 → 주의·경계·심각).
+                            실제 영상이 기준에 못 미칠 때 경보 동작을 보이려면 낮춘 기준(예: 1,1.67)을 쓰고 '시연용 기준'으로 표시
 
 기존 crowd_final.py와 무엇이 다른가 (추가 기능 Y①·Y② 적용)
   1) 머리: P2PNet(남의 공개 모델) → 우리가 CrowdHuman으로 직접 학습한 head_base.pt
@@ -36,13 +37,32 @@ SEOUL = (3, 4, 5)
 LEVEL_NOTE = ["기준: 서울시 인파 관리 (㎡당 3·4·5명)"]
 
 
+# 위험 단계 기준 두 가지 (숫자 개수로 구분: 2개 = 행정안전부, 3개 = 서울시)
+#  - 행정안전부 「다중운집인파사고 안전관리 가이드라인」(2024.9, 이태원 참사 이후 제정) 1쪽 '수용능력', 실외 공간:
+#      (여유) 2인/㎡, (주의) 3인~4인/㎡, (위험) 5인/㎡   ※ 실내는 2인/㎡. 1인 0.46㎡ 할당 권장(미국 NFPA 101)
+#      같은 쪽 인용(이태원 참사 수사 결과, Fruin 1993): ㎡당 7명 정도면 군중이 유체 덩어리처럼 움직임
+#    → 주의 ≥ 3, 위험 ≥ 5. 2~3명 사이는 가이드라인에 단계가 없어 '여유'로 둠(주의 하한 3 미만).
+#  - 서울시 인파감지 CCTV 운영(서울시 미디어허브 2023-10-25): 주의 3 · 경계 4 · 심각 5명/㎡
+MOIS = (3, 5)
+PROTOCOLS = {2: (["주의", "위험"], "여유", ["기준: 행정안전부 다중운집인파사고", "안전관리 가이드라인('24.9) 실외 수용능력",
+                                         "참고: ㎡당 7명 = 군중 유체화(이태원 수사)"]),
+             3: (["주의", "경계", "심각"], "정상", ["기준: 서울시 인파 관리 (㎡당 3·4·5명)"])}
+COLORS = {"주의": (240, 200, 0), "경계": (255, 140, 0), "심각": (220, 40, 40), "위험": (220, 40, 40)}
+
+
 def set_levels(ths):
-    """주의·경계·심각 기준 바꾸기 (시연 모드). 실제 영상이 기준에 못 미치면 경보가 안 울리므로,
-    경보 로직이 동작하는 모습을 보여 줄 때만 낮춘 기준을 쓰고 화면에 '시연용 기준'이라고 표시한다."""
+    """위험 단계 기준 바꾸기. 숫자 2개 = 행정안전부(주의·위험), 3개 = 서울시(주의·경계·심각).
+    공식 값(3·5 또는 3·4·5)이 아니면 '시연용 기준'으로 표시: 실제 영상이 기준에 못 미쳐 경보 동작을 보여 줄 수 없을 때만 낮춰 씀."""
+    global NORMAL
     t = sorted(ths)
-    LEVELS[:] = [(t[2], "심각", LEVELS[0][2]), (t[1], "경계", LEVELS[1][2]), (t[0], "주의", LEVELS[2][2])]
-    if tuple(t) != SEOUL:
-        LEVEL_NOTE[:] = [f"시연용 기준 (㎡당 {t[0]:g}·{t[1]:g}·{t[2]:g}명)", "실제 서울시 기준은 3·4·5명"]
+    names, normal, note = PROTOCOLS[len(t)]
+    LEVELS[:] = [(th, nm, COLORS[nm]) for th, nm in zip(t, names)][::-1]
+    NORMAL = (0, normal, (60, 170, 90))
+    if tuple(t) in (MOIS, SEOUL):
+        LEVEL_NOTE[:] = note
+    else:
+        real = "행정안전부 주의 3 · 위험 5명" if len(t) == 2 else "서울시 3·4·5명"
+        LEVEL_NOTE[:] = [f"시연용 기준 (㎡당 {'·'.join(f'{x:g}' for x in t)}명)", f"실제 기준: {real}"]
 NORMAL = (0, "정상", (60, 170, 90))
 HOLD = 5.0                                     # 같은 단계 이상이 몇 초 이어지면 경보
 COUNT_CONF = 0.15                              # 인원 세기용 신뢰도 기준 (아래 main의 설명 참고)
@@ -180,10 +200,12 @@ class Alarm:
 PANEL = 380
 
 
-def process(frame, model, floor, args):
+def process(frame, model, floor, args, tracker=None):
     # max_det: Ultralytics 기본은 한 장에 300개까지 → 초밀집 장면(정답 338명 프레임도 있음)에서 잘리므로 늘림
     r = model.predict(frame, imgsz=args.imgsz, conf=args.conf, max_det=1000, device=args.device, verbose=False)[0]
     b = r.boxes.xyxy.cpu().numpy()
+    if tracker is not None:          # 영상: 3프레임 이어진 박스만 + 2프레임 유지 → 깜박임·번쩍 헛박스 제거 (box_track.py)
+        b = tracker.update(b)
     # 바닥 원근 변환은 '바닥 위의 점'에만 맞다 → 머리 대신 발 위치를 쓴다.
     # 발은 가려져 안 보이므로 머리 박스 아래로 (머리 높이 × foot)만큼 내려 추정 (사람 키 ≈ 머리 7개).
     feet = np.stack([(b[:, 0] + b[:, 2]) / 2, b[:, 3] + args.foot * (b[:, 3] - b[:, 1])], 1) if len(b) else np.zeros((0, 2))
@@ -191,22 +213,65 @@ def process(frame, model, floor, args):
     return b, cells, n_in
 
 
-def draw(frame, b, cells, n_in, floor, cur, alarm, held, t, args):
+def build_background(cap, n=60):
+    """영상에서 고르게 n장을 뽑아 화소마다 중앙값 → 사람이 지나가 지워진 '바닥만 있는' 배경 (회색조).
+    격자를 바닥이 보이는 곳에만 칠하려고 쓴다(사람이 격자를 가려 바닥에 칠한 것처럼 보이게)."""
+    total = len(cap.files) if isinstance(cap, FrameDir) else int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    if total < 10:
+        return None
+    gs = []
+    for idx in np.linspace(0, total - 1, min(n, total)).astype(int):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(idx)); ok, fr = cap.read()
+        if ok:
+            gs.append(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY))
+    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+    return np.median(np.stack(gs), axis=0).astype(np.uint8) if gs else None
+
+
+def ground_mask(frame, bg, heads=None, foot=4.8, thr=30):
+    """지금 화면에서 '바닥이 보이는 곳' = 1, 사람이 가린 곳 = 0, 경계는 부드럽게.
+    ① 배경(사람 없는 바닥)과 밝기 차이가 작은 곳만 바닥 ② 검은 외투는 검은 아스팔트와 밝기가 비슷해 ①로 안 걸러지므로
+    탐지한 머리마다 그 아래 몸(머리 폭 × 2.4, 머리 아래로 머리 높이 × foot)도 사람으로 뺀다."""
+    g = cv2.GaussianBlur(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), (5, 5), 0)
+    m = (cv2.absdiff(g, cv2.GaussianBlur(bg, (5, 5), 0)) < thr).astype(np.uint8)
+    if heads is not None:
+        for x1, y1, x2, y2 in heads:
+            cx, w, h = (x1 + x2) / 2, x2 - x1, y2 - y1
+            cv2.rectangle(m, (int(cx - 1.2 * w), int(y1)), (int(cx + 1.2 * w), int(y2 + foot * h)), 0, -1)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))   # 사람 위 작은 점 지우기
+    return cv2.GaussianBlur(m.astype(np.float32), (7, 7), 0)[..., None]
+
+
+def draw(frame, b, cells, n_in, floor, cur, alarm, held, t, args, bg=None):
     # 작은 영상(예: 960x540)은 오른쪽 글자판이 다 안 들어가므로 화면용으로만 키워서 그린다 (탐지는 원래 크기로 이미 끝남)
     k = max(1.0, 1000 / frame.shape[0])
     quad = floor.quad
+    # 발 위치를 바닥 좌표(m)로 → 오른쪽 '위에서 본 바닥' 지도에 점으로 찍음 (원근 변환 결과를 그대로 보여 줌)
+    feet_m = floor.to_floor(np.stack([(b[:, 0] + b[:, 2]) / 2, b[:, 3] + args.foot * (b[:, 3] - b[:, 1])], 1)) if len(b) else np.zeros((0, 2))
     if k > 1:
         frame = cv2.resize(frame, None, fx=k, fy=k, interpolation=cv2.INTER_LINEAR)
         b = b * k; cells = [(d, n, p * k) for d, n, p in cells]; quad = quad * k
-    img = frame.copy(); over = img.copy()
-    for d, n, poly in cells:                                   # 칸 색: 정상은 테두리만, 주의 이상은 칠함
+        bg = cv2.resize(bg, (frame.shape[1], frame.shape[0])) if bg is not None else None
+    # 화면 정리 (2026-11-26, 사용자 의견 '칸 선 때문에 정신없고 붕 뜬 느낌'):
+    #  - 안쪽 2m 칸 선 75개는 영상에 안 그림 → 칸 모양은 오른쪽 '위에서 본 바닥' 지도로 보여 줌
+    #  - 영상에는 분석 구역 바깥선 + 붐비는 칸(주의 이상)만. 바닥이 보이는 곳은 진하게, 사람 위는 흐리게 칠해
+    #    사람이 칸을 가리는 것처럼 보이게(바닥에 칠한 느낌). 완전히 가리면 빽빽한 장면에서 칸이 거의 안 보여 반만 가림.
+    mask = ground_mask(frame, bg) if bg is not None else np.ones(frame.shape[:2] + (1,), np.float32)
+    img = frame.astype(np.float32)
+
+    def blend(layer, alpha, keep):                             # 사람 위에서도 keep만큼은 남김
+        return img + (layer.astype(np.float32) - img) * (alpha * (keep + (1 - keep) * mask))
+    over = frame.copy(); hot = []
+    for d, n, poly in cells:
         lv = level_of(d)
         if lv[0]:
-            cv2.fillPoly(over, [poly.astype(np.int32)], lv[2][::-1])
-    img = cv2.addWeighted(over, 0.35, img, 0.65, 0)
-    for d, n, poly in cells:
-        cv2.polylines(img, [poly.astype(np.int32)], True, (235, 235, 235), 1, cv2.LINE_AA)
-    cv2.polylines(img, [quad.astype(np.int32)], True, (255, 255, 255), 2, cv2.LINE_AA)
+            cv2.fillPoly(over, [poly.astype(np.int32)], lv[2][::-1]); hot.append((poly, lv[2][::-1]))
+    img = blend(over, 0.6, 0.35)
+    over = img.astype(np.uint8)
+    for poly, c in hot:                                        # 붐비는 칸 테두리
+        cv2.polylines(over, [poly.astype(np.int32)], True, c, 2, cv2.LINE_AA)
+    cv2.polylines(over, [quad.astype(np.int32)], True, (255, 255, 255), 2, cv2.LINE_AA)   # 분석 구역 바깥선
+    img = blend(over, 0.9, 0.45).astype(np.uint8)
     for x1, y1, x2, y2 in b.astype(int):
         cv2.rectangle(img, (x1, y1), (x2, y2), (52, 104, 235), 2, cv2.LINE_AA)     # 머리 모델 색(보고서와 같은 주황)
     H, W = img.shape[:2]
@@ -219,6 +284,24 @@ def draw(frame, b, cells, n_in, floor, cur, alarm, held, t, args):
         txt = f"㎡당 {best[0]:.1f}명"; tw = dr.textlength(txt, font=F(22))
         dr.rounded_rectangle([cx - tw / 2 - 8, ty, cx + tw / 2 + 8, ty + 32], 6, fill=(17, 30, 50))
         dr.text((cx - tw / 2, ty + 2), txt, font=F(22), fill=(255, 255, 255))
+    # 위에서 본 바닥 지도 (글자판 오른쪽 위): 2m 칸 색 + 사람 발 위치 점. 위 = 먼 쪽, 아래 = 카메라 쪽
+    s = min(10.0, 300 / floor.d, 100 / floor.w)               # 1m = s px
+    mw, mh = floor.w * s, floor.d * s
+    mx, my = W + PANEL - 24 - mw, 132
+    cap = "위에서 본 바닥"
+    dr.text((mx + mw / 2 - dr.textlength(cap, font=R(14)) / 2, my - 24), cap, font=R(14), fill=(170, 185, 205))
+    for (i, j, _, _), (d, n, _) in zip(floor.cells, cells):
+        lv = level_of(d)
+        cx0, cy0 = mx + i * CELL * s, my + j * CELL * s
+        dr.rectangle([cx0 + 1, cy0 + 1, cx0 + min(CELL, floor.w - i * CELL) * s - 1, cy0 + min(CELL, floor.d - j * CELL) * s - 1],
+                     fill=lv[2] if lv[0] else (38, 54, 78))
+    for fx, fy in feet_m:
+        if 0 <= fx < floor.w and 0 <= fy < floor.d:
+            dr.ellipse([mx + fx * s - 1.6, my + fy * s - 1.6, mx + fx * s + 1.6, my + fy * s + 1.6], fill=(255, 255, 255))
+    dr.rectangle([mx, my, mx + mw, my + mh], outline=(255, 255, 255), width=1)
+    cap = "▼ 카메라 쪽"
+    dr.text((mx + mw / 2 - dr.textlength(cap, font=R(13)) / 2, my + mh + 4), cap, font=R(13), fill=(150, 165, 185))
+
     x0, y = W + 28, 30
     dr.text((x0, y), "CrowdFace 밀집도 경보", font=F(28), fill=(255, 255, 255)); y += 64
     if t is not None:
@@ -304,7 +387,9 @@ def main():
     # 신뢰도 기준 0.15: CrowdHuman 검증 4,370장에서 '센 인원 합 = 실제 인원 합'(100.4%)이 되는 값 (0.25면 87%로 덜 셈)
     ap.add_argument("--conf", type=float, default=COUNT_CONF); ap.add_argument("--foot", default="auto")
     ap.add_argument("--max-sec", type=float); ap.add_argument("--device", default=None)
-    ap.add_argument("--levels", default="3,4,5", help="주의,경계,심각 기준(㎡당 명). 시연 모드 예: 1.5,2,2.5")
+    ap.add_argument("--levels", default="3,5", help="기준(㎡당 명). 2개 = 행정안전부 주의·위험(기본 3,5), 3개 = 서울시 주의·경계·심각(3,4,5). 시연 예: 1,1.67")
+    ap.add_argument("--flat-grid", action="store_true", help="격자를 사람 위에 그대로 덧그림 (예전 방식). 기본은 바닥이 보이는 곳에만 칠함")
+    ap.add_argument("--no-track", action="store_true", help="간단 추적 끄기 (프레임마다 따로 탐지, 예전 방식 — 박스가 깜박임)")
     a = ap.parse_args()
     set_levels(list(map(float, a.levels.split(","))))
     src, out = _pl.Path(a.src), _pl.Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
@@ -334,18 +419,21 @@ def main():
 
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+    bg = None if a.flat_grid else build_background(cap)          # 격자 가림 처리용 바닥 배경 (영상 60장 중앙값)
     vw = None; alarm = Alarm(out.with_suffix(".csv")); i = 0; smooth = Smoother(SMOOTH * fps)
+    from box_track import BoxTracker
+    tracker = None if a.no_track else BoxTracker()
     while True:
         ok, fr = cap.read()
         if not ok or (a.max_sec and i / fps > a.max_sec):
             break
         t = i / fps
-        b, cells, n_in = process(fr, model, floor, a)
+        b, cells, n_in = process(fr, model, floor, a, tracker)
         sm = smooth([c[0] for c in cells])                          # 칸별 1초 평균 → 표시·단계·경보 모두 이 값
         cells = [(d, n, poly) for d, (_, n, poly) in zip(sm, cells)]
         maxd = float(sm.max()) if len(sm) else 0.0
         on, cur, held = alarm.update(t, maxd, n_in)
-        img = draw(fr, b, cells, n_in, floor, cur, on, held, t, a)
+        img = draw(fr, b, cells, n_in, floor, cur, on, held, t, a, bg)
         if vw is None:                                             # 첫 화면 크기로 저장기 생성
             H, W = img.shape[0] // 2 * 2, img.shape[1] // 2 * 2    # mp4 코덱은 가로·세로가 짝수여야 함
             vw = cv2.VideoWriter(str(out), cv2.VideoWriter_fourcc(*"mp4v"), fps, (W, H))

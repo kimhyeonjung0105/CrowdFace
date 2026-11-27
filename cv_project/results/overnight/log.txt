@@ -1,0 +1,483 @@
+[11-24 04:45:37] E0 시작: 기준선: 지금 모델들 같은 규칙으로 다시 평가 (예상 5분)
+[11-24 04:46:11]   평가 head_base@960: 현장 재현율 73.3% 정밀도 68.7% 헛박스 79/프레임 MAE 16.9 | 정밀도90% 재현율 54.7% | 처음 보는 장소 재현율 66.3%
+[11-24 04:46:45]   평가 head_ht21@960: 현장 재현율 80.6% 정밀도 71.7% 헛박스 75/프레임 MAE 30.0 | 정밀도90% 재현율 68.0% | 처음 보는 장소 재현율 65.6%
+[11-24 04:46:57]   평가 head_site03@960: 현장 재현율 82.8% 정밀도 78.4% 헛박스 54/프레임 MAE 13.4 | 정밀도90% 재현율 71.5%
+[11-24 04:46:57] E0 끝 (1분)
+[11-24 04:46:57] E1 시작: 데이터 양: 현장 0~15초를 1프레임마다(375장) (예상 15분)
+[11-24 04:52:13]   평가 n_site_all@960: 현장 재현율 85.3% 정밀도 81.7% 헛박스 45/프레임 MAE 11.2 | 정밀도90% 재현율 78.5%
+[11-24 04:52:13] E1 끝 (5분)
+[11-24 04:52:13] E2 시작: 학습 길이: 현장 5프레임마다, 40 epoch (예상 15분)
+[11-24 05:02:44]   평가 n_site_e40@960: 현장 재현율 83.9% 정밀도 79.9% 헛박스 50/프레임 MAE 12.1 | 정밀도90% 재현율 74.5%
+[11-24 05:02:44] E2 끝 (11분)
+[11-24 05:02:44] E3 시작: 입력 크기: HT21을 1280으로 추가 학습 (head_base에서) (예상 20분)
+[11-24 05:12:26]   평가 n_ht21_1280@1280: 현장 재현율 81.4% 정밀도 73.9% 헛박스 68/프레임 MAE 24.1 | 정밀도90% 재현율 71.3% | 처음 보는 장소 재현율 68.1%
+[11-24 05:12:26] E3 끝 (10분)
+[11-24 05:12:26] E4 시작: 입력 크기: 위 모델을 현장 적응 1280 (예상 20분)
+[11-24 05:19:09]   평가 n_site_1280@1280: 현장 재현율 83.1% 정밀도 81.0% 헛박스 46/프레임 MAE 9.0 | 정밀도90% 재현율 72.0%
+[11-24 05:19:09] E4 끝 (7분)
+[11-24 05:19:09] E5 시작: 모델 크기: YOLO11s를 CrowdHuman으로 학습 (가장 오래 걸림) (예상 200분)
+[11-24 05:19:10] E5 실패:
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\trainer.py", line 876, in get_dataset
+    data = check_det_dataset(self.args.data, split=self.args.split)
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\data\utils.py", line 825, in check_det_dataset
+    raise FileNotFoundError(m)
+FileNotFoundError: Dataset 'C://Users/User/Desktop/컴퓨터비전_미니프로젝트/CrowdHuman/cv_project/data/head_yolo/head.yaml' images not found, missing path 'C:\Users\User\Desktop\cv_project\data\head_yolo\images\val'
+Note dataset download directory is 'C:\Users\User\Desktop\cv_project\datasets'. You can update this in 'C:\Users\User\AppData\Roaming\Ultralytics\settings.json'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 193, in main
+    out = fn(); out = out if isinstance(out, list) else [out]
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 138, in <lambda>
+    lambda: (train("s_base", "yolo11s.pt", CH, 30, 960, 8), evaluate("s_base", seen03=False))[1]),
+             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 95, in train
+    YOLO(str(MODELS / start)).train(**args); break
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\model.py", line 891, in train
+    self.trainer = (trainer or self._smart_load("trainer"))(overrides=args, _callbacks=self.callbacks)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\models\yolo\detect\train.py", line 60, in __init__
+    super().__init__(cfg, overrides, _callbacks)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\trainer.py", line 204, in __init__
+    self.data = self.get_dataset()
+                ~~~~~~~~~~~~~~~~^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\trainer.py", line 880, in get_dataset
+    raise RuntimeError(emojis(f"Dataset '{clean_url(self.args.data)}' error ❌ {e}")) from e
+RuntimeError: Dataset 'C://Users/User/Desktop/컴퓨터비전_미니프로젝트/CrowdHuman/cv_project/data/head_yolo/head.yaml' error  Dataset 'C://Users/User/Desktop/컴퓨터비전_미니프로젝트/CrowdHuman/cv_project/data/head_yolo/head.yaml' images not found, missing path 'C:\Users\User\Desktop\cv_project\data\head_yolo\images\val'
+Note dataset download directory is 'C:\Users\User\Desktop\cv_project\datasets'. You can update this in 'C:\Users\User\AppData\Roaming\Ultralytics\settings.json'
+
+[11-24 05:19:10] E5 끝 (0분)
+[11-24 05:19:10] E6 시작: 모델 크기: s를 HT21로 추가 학습 (예상 15분)
+[11-24 05:19:10] E6 실패:
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 193, in main
+    out = fn(); out = out if isinstance(out, list) else [out]
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 140, in <lambda>
+    lambda: (train("s_ht21", "s_base.pt", HT, 20, 960, 4), evaluate("s_ht21", seen03=False))[1]),
+             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 95, in train
+    YOLO(str(MODELS / start)).train(**args); break
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\models\yolo\model.py", line 84, in __init__
+    super().__init__(model=model, task=task, verbose=verbose)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\model.py", line 140, in __init__
+    self._load(model, task=task)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\model.py", line 255, in _load
+    self.model, self.ckpt = load_checkpoint(weights)
+                            ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\nn\tasks.py", line 2012, in load_checkpoint
+    ckpt, weight = torch_safe_load(weight)  # load ckpt
+                   ~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\nn\tasks.py", line 1922, in torch_safe_load
+    ckpt = _load()
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\nn\tasks.py", line 1913, in _load
+    return torch_load(file, map_location="cpu")
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\utils\patches.py", line 221, in torch_load
+    return torch.load(*args, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\serialization.py", line 1566, in load
+    with _open_file_like(f, "rb") as opened_file:
+         ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\serialization.py", line 796, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\serialization.py", line 777, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+                     ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\User\\Desktop\\컴퓨터비전_미니프로젝트\\CrowdHuman\\cv_project\\models\\s_base.pt'
+
+[11-24 05:19:10] E6 끝 (0분)
+[11-24 05:19:10] E7 시작: 모델 크기: s를 현장 적응 (예상 15분)
+[11-24 05:19:11] E7 실패:
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 193, in main
+    out = fn(); out = out if isinstance(out, list) else [out]
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 142, in <lambda>
+    lambda: (train("s_site", "s_ht21.pt", site_data(5), 15, 960, 4, hsv_v=0.6), evaluate("s_site"))[1]),
+             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 95, in train
+    YOLO(str(MODELS / start)).train(**args); break
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\models\yolo\model.py", line 84, in __init__
+    super().__init__(model=model, task=task, verbose=verbose)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\model.py", line 140, in __init__
+    self._load(model, task=task)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\model.py", line 255, in _load
+    self.model, self.ckpt = load_checkpoint(weights)
+                            ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\nn\tasks.py", line 2012, in load_checkpoint
+    ckpt, weight = torch_safe_load(weight)  # load ckpt
+                   ~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\nn\tasks.py", line 1922, in torch_safe_load
+    ckpt = _load()
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\nn\tasks.py", line 1913, in _load
+    return torch_load(file, map_location="cpu")
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\utils\patches.py", line 221, in torch_load
+    return torch.load(*args, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\serialization.py", line 1566, in load
+    with _open_file_like(f, "rb") as opened_file:
+         ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\serialization.py", line 796, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\serialization.py", line 777, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+                     ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\User\\Desktop\\컴퓨터비전_미니프로젝트\\CrowdHuman\\cv_project\\models\\s_ht21.pt'
+
+[11-24 05:19:11] E7 끝 (0분)
+[11-24 05:19:11] 전체 끝 → results/overnight/summary.md
+[11-24 05:19:12] ?ㅽ뿕 ?꾨줈洹몃옩 醫낅즺 ?뺤씤 ??5遺???PC 醫낅즺 ?덉빟
+[11-24 14:02:54] [점검] E5: 모델 크기: YOLO11s를 CrowdHuman으로 학습 (가장 오래 걸림)
+[11-24 14:05:55]   평가 s_base@960: 현장 재현율 0.2% 정밀도 0.7% 헛박스 73/프레임 MAE 247.5 | 정밀도90% 재현율 0.0% | 처음 보는 장소 재현율 1.0%
+[11-24 14:05:55] [점검] E6: 모델 크기: s를 HT21로 추가 학습
+[11-24 14:06:43]   평가 s_ht21@960: 현장 재현율 0.2% 정밀도 0.7% 헛박스 73/프레임 MAE 247.5 | 정밀도90% 재현율 0.0% | 처음 보는 장소 재현율 0.5%
+[11-24 14:06:43] [점검] E7: 모델 크기: s를 현장 적응
+[11-24 14:07:08]   평가 s_site@960: 현장 재현율 0.0% 정밀도 0.0% 헛박스 66/프레임 MAE 254.5 | 정밀도90% 재현율 0.0%
+[11-24 14:07:08] [점검] 끝: E0 건너뜀 (이미 완료), E1 건너뜀 (이미 완료), E2 건너뜀 (이미 완료), E3 건너뜀 (이미 완료), E4 건너뜀 (이미 완료), E5 통과, E6 통과, E7 통과
+[11-24 16:48:43] E0 이미 완료 → 건너뜀
+[11-24 16:48:43] E1 이미 완료 → 건너뜀
+[11-24 16:48:43] E2 이미 완료 → 건너뜀
+[11-24 16:48:43] E3 이미 완료 → 건너뜀
+[11-24 16:48:43] E4 이미 완료 → 건너뜀
+[11-24 16:48:43] E5 시작: 모델 크기: YOLO11s를 CrowdHuman으로 학습 (가장 오래 걸림) (예상 200분)
+[11-24 18:53:49] E0 이미 완료 → 건너뜀
+[11-24 18:53:49] E1 이미 완료 → 건너뜀
+[11-24 18:53:49] E2 이미 완료 → 건너뜀
+[11-24 18:53:49] E3 이미 완료 → 건너뜀
+[11-24 18:53:49] E4 이미 완료 → 건너뜀
+[11-24 18:53:49] E5 시작: 모델 크기: YOLO11s를 CrowdHuman으로 학습 (가장 오래 걸림) (예상 200분)
+[11-24 18:53:49]   s_base: 끊긴 학습 이어서 (마지막으로 저장된 epoch부터)
+[11-24 19:19:38]   평가 s_base@960: 현장 재현율 75.4% 정밀도 72.4% 헛박스 68/프레임 MAE 12.6 | 정밀도90% 재현율 59.8% | 처음 보는 장소 재현율 68.7%
+[11-24 19:19:38] E5 끝 (26분)
+[11-24 19:19:38] E6 시작: 모델 크기: s를 HT21로 추가 학습 (예상 15분)
+[11-24 19:26:15]   평가 s_ht21@960: 현장 재현율 80.4% 정밀도 75.2% 헛박스 63/프레임 MAE 17.1 | 정밀도90% 재현율 69.0% | 처음 보는 장소 재현율 63.0%
+[11-24 19:26:15] E6 끝 (7분)
+[11-24 19:26:15] E7 시작: 모델 크기: s를 현장 적응 (예상 15분)
+[11-24 19:31:04]   평가 s_site@960: 현장 재현율 83.8% 정밀도 81.9% 헛박스 44/프레임 MAE 7.3 | 정밀도90% 재현율 75.1%
+[11-24 19:31:04] E7 끝 (5분)
+[11-24 19:31:04] 모든 실험 완료 → 시작프로그램에서 자동 실행 해제
+[11-24 19:31:04] 전체 끝 → results/overnight/summary.md
+[11-25 02:05:21] [점검] E8: 조합: 현장 375장 × 40 epoch (E1+E2)
+[11-25 02:05:53]   평가 n_site_all_e40@960: 현장 재현율 79.4% 정밀도 68.2% 헛박스 119/프레임 MAE 53.0 | 정밀도90% 재현율 62.5%
+[11-25 02:05:53] [점검] E9: 조합: YOLO11s + 현장 375장 (E1+E7)
+[11-25 02:06:23]   평가 s_site_all@960: 현장 재현율 78.7% 정밀도 74.6% 헛박스 86/프레임 MAE 17.5 | 정밀도90% 재현율 68.1%
+[11-25 02:06:23] [점검] E10: 잊지 않게: 현장 375장 + HT21 + CrowdHuman 2,000장 (head_base에서) → 다른 데이터도 확인
+[11-25 02:06:51]   데이터 site03_mix: 현장 375장 + HT21 + CrowdHuman 2000장 (검증 + CrowdHuman 300장)
+[11-25 02:07:31]   평가 n_site_mix@960: 현장 재현율 71.8% 정밀도 64.5% 헛박스 127/프레임 MAE 36.5 | 정밀도90% 재현율 44.9%
+[11-25 02:08:01]   다른 데이터 head_base: CrowdHuman 재현율 90.3% MAE 3.0 | JHU 재현율 21.6% MAE 122.8
+[11-25 02:08:01]   다른 데이터 n_site_all: CrowdHuman 재현율 23.6% MAE 12.0 | JHU 재현율 20.9% MAE 74.3
+[11-25 02:08:01]   다른 데이터 best: CrowdHuman 재현율 88.9% MAE 1.7 | JHU 재현율 22.3% MAE 117.0
+[11-25 02:08:01] [점검] E11: 영상 다시 뽑기: n_site_all 경보 시연 + 전환 영상(글자판 고침)
+[11-25 02:08:08]   영상 완료: C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\runs\check\demo_check.mp4
+[11-25 02:08:21]   영상 완료: C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\runs\check\switch_check.mp4
+[11-25 02:08:21] [점검] E12: YOLO26n을 CrowdHuman으로 (head_base와 같은 조건) → 빽빽함별 비교
+[11-25 02:09:33] [점검] E12 실패:
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\utils\data\dataloader.py", line 1293, in _try_get_data
+    data = self._data_queue.get(timeout=timeout)
+  File "C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\queue.py", line 212, in get
+    raise Empty
+_queue.Empty
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 296, in check
+    fn(); rows.append((eid, "통과", time.time() - t))
+    ~~^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 251, in <lambda>
+    lambda: other_data((train("head_y26", "yolo26n.pt", CH, 30, 960, 16), evaluate("head_y26", seen03=False))[1],
+                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 169, in train
+    YOLO(str(weights(start))).train(**args)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\model.py", line 901, in train
+    self.trainer.train()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\trainer.py", line 264, in train
+    self._do_train()
+    ~~~~~~~~~~~~~~^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\trainer.py", line 663, in _do_train
+    self.metrics, self.fitness = self.validate()
+                                 ~~~~~~~~~~~~~^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\trainer.py", line 954, in validate
+    metrics = self.validator(self)
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\utils\_contextlib.py", line 158, in inference_mode
+    return func(*args, **kwargs)
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\engine\validator.py", line 322, in __call__
+    for batch_i, batch in enumerate(bar):
+                          ~~~~~~~~~^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\utils\tqdm.py", line 379, in __iter__
+    for item in self.iterable:
+                ^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\ultralytics\data\build.py", line 87, in __iter__
+    yield next(self.iterator)
+          ~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\utils\data\dataloader.py", line 725, in __next__
+    data = self._next_data()
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\utils\data\dataloader.py", line 1507, in _next_data
+    idx, data = self._get_data()
+                ~~~~~~~~~~~~~~^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\utils\data\dataloader.py", line 1456, in _get_data
+    success, data = self._try_get_data()
+                    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\.venv\Lib\site-packages\torch\utils\data\dataloader.py", line 1306, in _try_get_data
+    raise RuntimeError(
+        f"DataLoader worker (pid(s) {pids_str}) exited unexpectedly"
+    ) from e
+RuntimeError: DataLoader worker (pid(s) 16264, 28504, 3872) exited unexpectedly
+
+[11-25 02:09:33] [점검] 끝: E0 건너뜀 (이미 완료), E1 건너뜀 (이미 완료), E2 건너뜀 (이미 완료), E3 건너뜀 (이미 완료), E4 건너뜀 (이미 완료), E5 건너뜀 (이미 완료), E6 건너뜀 (이미 완료), E7 건너뜀 (이미 완료), E8 통과, E9 통과, E10 통과, E11 통과, E12 실패
+[11-25 02:10:31] [점검] E12: YOLO26n을 CrowdHuman으로 (head_base와 같은 조건) → 빽빽함별 비교
+[11-25 02:22:47]   평가 head_y26@960: 현장 재현율 0.0% 정밀도 0.0% 헛박스 0/프레임 MAE 321.0 | 정밀도90% 재현율 0.0% | 처음 보는 장소 재현율 0.0%
+[11-25 02:23:13]   다른 데이터 head_base: CrowdHuman 재현율 90.3% MAE 3.0 | JHU 재현율 21.6% MAE 122.8
+[11-25 02:23:13]   다른 데이터 best: CrowdHuman 재현율 0.0% MAE 23.3 | JHU 재현율 0.0% MAE 171.5
+[11-25 02:23:13] [점검] 끝: E12 통과
+[11-25 02:24:05] E0 이미 완료 → 건너뜀
+[11-25 02:24:05] E1 이미 완료 → 건너뜀
+[11-25 02:24:05] E2 이미 완료 → 건너뜀
+[11-25 02:24:05] E3 이미 완료 → 건너뜀
+[11-25 02:24:05] E4 이미 완료 → 건너뜀
+[11-25 02:24:05] E5 이미 완료 → 건너뜀
+[11-25 02:24:05] E6 이미 완료 → 건너뜀
+[11-25 02:24:05] E7 이미 완료 → 건너뜀
+[11-25 02:24:05] E8 시작: 조합: 현장 375장 × 40 epoch (E1+E2) (예상 15분)
+[11-25 02:35:19]   평가 n_site_all_e40@960: 현장 재현율 86.5% 정밀도 82.9% 헛박스 42/프레임 MAE 10.5 | 정밀도90% 재현율 80.2%
+[11-25 02:35:19] E8 끝 (11분)
+[11-25 02:35:19] E9 시작: 조합: YOLO11s + 현장 375장 (E1+E7) (예상 20분)
+[11-25 02:41:32]   평가 s_site_all@960: 현장 재현율 86.9% 정밀도 84.4% 헛박스 38/프레임 MAE 8.7 | 정밀도90% 재현율 81.4%
+[11-25 02:41:32] E9 끝 (6분)
+[11-25 02:41:32] E10 시작: 잊지 않게: 현장 375장 + HT21 + CrowdHuman 2,000장 (head_base에서) → 다른 데이터도 확인 (예상 30분)
+[11-25 02:53:15]   평가 n_site_mix@960: 현장 재현율 84.2% 정밀도 83.8% 헛박스 38/프레임 MAE 6.8 | 정밀도90% 재현율 77.5%
+[11-25 02:59:40]   다른 데이터 head_base: CrowdHuman 재현율 84.8% MAE 2.1 | JHU 재현율 53.4% MAE 41.5
+[11-25 02:59:40]   다른 데이터 n_site_all: CrowdHuman 재현율 53.0% MAE 16.0 | JHU 재현율 31.8% MAE 61.6
+[11-25 02:59:40]   다른 데이터 n_site_mix: CrowdHuman 재현율 82.7% MAE 2.5 | JHU 재현율 55.4% MAE 50.3
+[11-25 02:59:40] E10 끝 (18분)
+[11-25 02:59:40] E11 시작: 영상 다시 뽑기: n_site_all 경보 시연 + 전환 영상(글자판 고침) (예상 15분)
+[11-25 03:01:40]   영상 완료: C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\results\demo_ht21_03_nsite.mp4
+[11-25 03:05:42]   영상 완료: C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\results\switch_ht21_03.mp4
+[11-25 03:05:42] E11 끝 (6분)
+[11-25 03:05:42] E12 시작: YOLO26n을 CrowdHuman으로 (head_base와 같은 조건) → 빽빽함별 비교 (예상 120분)
+[11-25 04:54:46]   평가 head_y26@960: 현장 재현율 72.1% 정밀도 72.9% 헛박스 64/프레임 MAE 9.0 | 정밀도90% 재현율 52.9% | 처음 보는 장소 재현율 71.7%
+[11-25 05:03:20]   다른 데이터 head_base: CrowdHuman 재현율 84.8% MAE 2.1 | JHU 재현율 53.4% MAE 41.5
+[11-25 05:03:20]   다른 데이터 head_y26: CrowdHuman 재현율 85.2% MAE 1.9 | JHU 재현율 60.0% MAE 43.9
+[11-25 05:03:20] E12 끝 (118분)
+[11-25 05:03:20] 모든 실험 완료 → 시작프로그램에서 자동 실행 해제
+[11-25 05:03:20] 전체 끝 → results/overnight/summary.md
+[11-25 05:03:20] --shutdown → 5분 뒤 PC 종료 예약 (취소: cmd에서 shutdown /a)
+[11-25 19:35:19]   eval_video 완료:     10.0초  경보 → 주의  (최대 ㎡당 1.75명, 구역 안 163명) |     14.0초  경보 → 경계  (최대 ㎡당 1.75명, 구역 안 186명) |     16.0초  경보 → 심각  (최대 ㎡당 2.00명, 구역 안 191명) |     28.0초  경보 → 주의  (최대 ㎡당 1.25명, 구역 안 144명) | body       인원 오차  239.2명/프레임  찾은 비율 6.3%  ㎡당 밀도 오차 1.12  흐름 일치 -0.50  단계 일치 서울시 100.0%·시연 5.0% | body_1920  인원 오차  186.2명/프레임  찾은 비율 27.1%  ㎡당 밀도 오차 0.80  흐름 일치 -0.04  단계 일치 서울시 100.0%·시연 10.0% |     12.0초  경보 → 주의  (최대 ㎡당 1.00명, 구역 안 114명) |     32.0초  경보 해제  (최대 ㎡당 0.75명, 구역 안 61명) | head_base  인원 오차   69.9명/프레임  찾은 비율 72.6%  ㎡당 밀도 오차 0.41  흐름 일치 0.80  단계 일치 서울시 100.0%·시연 35.0% |     12.0초  경보 → 주의  (최대 ㎡당 1.50명, 구역 안 111명) |     32.0초  경보 해제  (최대 ㎡당 0.75명, 구역 안 62명) | head_p2    인원 오차   70.8명/프레임  찾은 비율 72.3%  ㎡당 밀도 오차 0.36  흐름 일치 0.74  단계 일치 서울시 100.0%·시연 40.0% |     16.0초  경보 → 주의  (최대 ㎡당 1.50명, 구역
+[11-25 19:35:30]   eval_floor_hybrid 완료: gt    구역 인원 비 1.00  최대 칸 밀도 평균 0.63 (정답 0.63) 경보 [] | det   구역 인원 비 1.08  최대 칸 밀도 평균 0.73 (정답 0.63)  흐름 일치 0.78  단계 일치(시연) 100% 경보 [] | dm    구역 인원 비 1.36  최대 칸 밀도 평균 0.80 (정답 0.63)  흐름 일치 0.78  단계 일치(시연) 100% 경보 [] | hyb1  구역 인원 비 1.07  최대 칸 밀도 평균 0.74 (정답 0.63)  흐름 일치 0.68  단계 일치(시연) 100% 경보 []
+[11-25 19:35:38]   demo_ht21_03_mix.mp4 완료
+[11-25 19:35:47]   demo_ht21_03_nsite.mp4 완료
+[11-25 22:11:31] E0 이미 완료 → 건너뜀
+[11-25 22:11:31] E1 이미 완료 → 건너뜀
+[11-25 22:11:31] E2 이미 완료 → 건너뜀
+[11-25 22:11:31] E3 이미 완료 → 건너뜀
+[11-25 22:11:31] E4 이미 완료 → 건너뜀
+[11-25 22:11:31] E5 이미 완료 → 건너뜀
+[11-25 22:11:31] E6 이미 완료 → 건너뜀
+[11-25 22:11:31] E7 이미 완료 → 건너뜀
+[11-25 22:11:31] E8 이미 완료 → 건너뜀
+[11-25 22:11:31] E9 이미 완료 → 건너뜀
+[11-25 22:11:31] E10 이미 완료 → 건너뜀
+[11-25 22:11:31] E11 이미 완료 → 건너뜀
+[11-25 22:11:31] E12 이미 완료 → 건너뜀
+[11-25 22:11:31] E13 시작: 새 바닥 설정(10m×30m 보정)으로 밀도·경보 평가 + 경보 시연 영상(n_site_mix, n_site_all) 다시 (예상 30분)
+[11-25 22:13:51]   eval_video 완료:     11.2초  경보 → 주의  (최대 ㎡당 1.55명, 구역 안 172명) |     16.8초  경보 → 경계  (최대 ㎡당 1.78명, 구역 안 190명) |     20.8초  경보 → 심각  (최대 ㎡당 2.14명, 구역 안 191명) |     25.0초  경보 → 경계  (최대 ㎡당 1.66명, 구역 안 173명) |     27.0초  경보 → 주의  (최대 ㎡당 1.31명, 구역 안 151명) |     35.4초  경보 해제  (최대 ㎡당 0.99명, 구역 안 81명) | body       인원 오차  241.1명/프레임  찾은 비율 6.2%  ㎡당 밀도 오차 1.13  흐름 일치 -0.76  단계 일치 서울시 100.0%·시연 19.9% | body_1920  인원 오차  186.7명/프레임  찾은 비율 27.4%  ㎡당 밀도 오차 0.82  흐름 일치 -0.34  단계 일치 서울시 100.0%·시연 20.1% | head_base  인원 오차   71.7명/프레임  찾은 비율 72.1%  ㎡당 밀도 오차 0.49  흐름 일치 0.76  단계 일치 서울시 100.0%·시연 22.9% | head_p2    인원 오차   71.9명/프레임  찾은 비율 72.0%  ㎡당 밀도 오차 0.50  흐름 일치 0.75  단계 일치 서울시 100.0%·시연 22.4% | head_ht21  인원 오차   59.9명/프레임  찾은 비율 76.7%  ㎡당 밀도 오차 0.44  흐름 일치 0.82  단계 일치 서울시 100.0%·시연 22.1% |     13.2초  경보 → 주의  (최대 ㎡당 1
+[11-25 22:15:15]   eval_floor_hybrid 완료:     11.1초  경보 → 주의  (최대 ㎡당 1.54명, 구역 안 171.0명) |     16.9초  경보 → 경계  (최대 ㎡당 1.79명, 구역 안 191.0명) |     20.9초  경보 → 심각  (최대 ㎡당 2.02명, 구역 안 185.0명) |     21.8초  경보 → 경계  (최대 ㎡당 1.67명, 구역 안 182.0명) |     27.0초  경보 → 주의  (최대 ㎡당 1.29명, 구역 안 154.0명) |     35.4초  경보 해제  (최대 ㎡당 0.96명, 구역 안 81.0명) | gt    구역 인원 비 1.00  최대 칸 밀도 평균 1.34 (정답 1.34) 경보 [('11.1', '주의'), ('16.9', '경계'), ('20.9', '심각'), ('21.8', '경계'), ('27.0', '주의'), ('35.4', '해제')] | det   구역 인원 비 0.73  최대 칸 밀도 평균 0.92 (정답 1.34)  흐름 일치 0.80  단계 일치(시연) 22% 경보 [] |     12.1초  경보 → 주의  (최대 ㎡당 1.44명, 구역 안 163.1821746826172명) |     28.7초  경보 해제  (최대 ㎡당 0.98명, 구역 안 128.79998779296875명) | dm    구역 인원 비 0.95  최대 칸 밀도 평균 1.16 (정답 1.34)  흐름 일치 0.74  단계 일치(시연) 41% 경보 [('12.1', '주의'), ('28.7', '해제')] | hyb1  구역 인원 비 0.71  최대 칸 밀도 평균 0.87 (정답 1.34) 
+[11-25 22:16:30]   demo_ht21_03_mix.mp4 완료
+[11-25 22:17:43]   demo_ht21_03_nsite.mp4 완료
+[11-25 22:17:43]   영상 복사: C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\시험 영상
+[11-25 22:17:43] E13 끝 (6분)
+[11-25 22:17:43] E14 시작: YOLO26n vs head_base를 같은 정밀도(60%·75%)로 맞춰 JHU 빽빽함별 재현율 (예상 25분)
+[11-25 22:21:09]   같은 정밀도 p60 head_base: 기준 0.11 재현율 39.6% 정밀도 61.5% | 빽빽함별 c0-1.0 38% c1.0-1.5 47% c1.5-2.0 47% c2.0-3.0 41% c3.0-inf 22%
+[11-25 22:21:09]   같은 정밀도 p75 head_base: 기준 0.24 재현율 33.8% 정밀도 75.5% | 빽빽함별 c0-1.0 31% c1.0-1.5 40% c1.5-2.0 41% c2.0-3.0 36% c3.0-inf 19%
+[11-25 22:21:09]   같은 정밀도 p60 head_y26: 기준 0.10 재현율 40.6% 정밀도 61.0% | 빽빽함별 c0-1.0 40% c1.0-1.5 48% c1.5-2.0 48% c2.0-3.0 42% c3.0-inf 23%
+[11-25 22:21:09]   같은 정밀도 p75 head_y26: 기준 0.22 재현율 34.9% 정밀도 74.7% | 빽빽함별 c0-1.0 33% c1.0-1.5 41% c1.5-2.0 42% c2.0-3.0 37% c3.0-inf 19%
+[11-25 22:21:09] E14 끝 (3분)
+[11-25 22:21:09] E15a 시작: YOLO26n 사슬 1: HT21로 추가 학습 (head_ht21과 같은 조건) (예상 10분)
+[11-25 22:28:11]   평가 y26_ht21@960: 현장 재현율 81.1% 정밀도 74.1% 헛박스 67/프레임 MAE 22.8 | 정밀도90% 재현율 67.5% | 처음 보는 장소 재현율 67.7%
+[11-25 22:28:11] E15a 끝 (7분)
+[11-25 22:28:11] E15b 시작: YOLO26n 사슬 2: 현장 375장 적응 (n_site_all과 같은 조건) (예상 15분)
+[11-25 22:34:10]   평가 y26_site_all@960: 현장 재현율 84.8% 정밀도 82.2% 헛박스 43/프레임 MAE 9.0 | 정밀도90% 재현율 77.8%
+[11-25 22:34:10] E15b 끝 (6분)
+[11-25 22:34:10] E16a 시작: 무시 영역 ② 회색 칠하기(지금 방식) 10 epoch — 비교 기준 (예상 35분)
+[11-25 23:01:38]   평가 ign_gray@960: 현장 재현율 66.0% 정밀도 71.6% 헛박스 62/프레임 MAE 19.8 | 정밀도90% 재현율 46.4% | 처음 보는 장소 재현율 67.1%
+[11-25 23:03:15]   다른 데이터 ign_gray: CrowdHuman 재현율 83.1% MAE 2.3 | JHU 재현율 57.8% MAE 40.8
+[11-25 23:03:15] E16a 끝 (29분)
+[11-25 23:03:15] E16b 시작: 무시 영역 ① 라벨만 빼기 10 epoch (예상 35분)
+[11-25 23:31:16]   평가 ign_label@960: 현장 재현율 65.0% 정밀도 77.7% 헛박스 44/프레임 MAE 38.8 | 정밀도90% 재현율 50.9% | 처음 보는 장소 재현율 65.0%
+[11-25 23:32:53]   다른 데이터 ign_label: CrowdHuman 재현율 81.6% MAE 2.5 | JHU 재현율 51.9% MAE 46.4
+[11-25 23:32:53] E16b 끝 (30분)
+[11-25 23:32:53] E16c 시작: 무시 영역 ③ 회색 + 절반 넘게 덮인 라벨 빼기 10 epoch (예상 35분)
+[11-26 00:00:35]   평가 ign_half@960: 현장 재현율 66.6% 정밀도 72.6% 헛박스 59/프레임 MAE 20.7 | 정밀도90% 재현율 47.0% | 처음 보는 장소 재현율 67.8%
+[11-26 00:02:14]   다른 데이터 ign_half: CrowdHuman 재현율 83.4% MAE 2.3 | JHU 재현율 59.2% MAE 44.8
+[11-26 00:02:14] E16c 끝 (29분)
+[11-26 00:02:14] E16d 시작: 무시 영역 ④ 손실에서 빼기(직접 구현) 10 epoch (예상 35분)
+[11-26 00:30:35]   평가 ign_loss@960: 현장 재현율 68.4% 정밀도 73.4% 헛박스 59/프레임 MAE 17.3 | 정밀도90% 재현율 50.5% | 처음 보는 장소 재현율 67.5%
+[11-26 00:32:13]   다른 데이터 ign_loss: CrowdHuman 재현율 82.3% MAE 2.6 | JHU 재현율 60.2% MAE 36.2
+[11-26 00:32:13] E16d 끝 (30분)
+[11-26 00:32:13] 모든 실험 완료 → 시작프로그램에서 자동 실행 해제
+[11-26 00:32:13] 전체 끝 → results/overnight/summary.md
+[11-26 00:32:13] --shutdown → 5분 뒤 PC 종료 예약 (취소: cmd에서 shutdown /a)
+[11-26 21:51:40] E0 이미 완료 → 건너뜀
+[11-26 21:51:40] E1 이미 완료 → 건너뜀
+[11-26 21:51:40] E2 이미 완료 → 건너뜀
+[11-26 21:51:40] E3 이미 완료 → 건너뜀
+[11-26 21:51:40] E4 이미 완료 → 건너뜀
+[11-26 21:51:40] E5 이미 완료 → 건너뜀
+[11-26 21:51:40] E6 이미 완료 → 건너뜀
+[11-26 21:51:40] E7 이미 완료 → 건너뜀
+[11-26 21:51:40] E8 이미 완료 → 건너뜀
+[11-26 21:51:40] E9 이미 완료 → 건너뜀
+[11-26 21:51:40] E10 이미 완료 → 건너뜀
+[11-26 21:51:40] E11 이미 완료 → 건너뜀
+[11-26 21:51:40] E12 이미 완료 → 건너뜀
+[11-26 21:51:40] E13 이미 완료 → 건너뜀
+[11-26 21:51:40] E14 이미 완료 → 건너뜀
+[11-26 21:51:40] E15a 이미 완료 → 건너뜀
+[11-26 21:51:40] E15b 이미 완료 → 건너뜀
+[11-26 21:51:40] E16a 이미 완료 → 건너뜀
+[11-26 21:51:40] E16b 이미 완료 → 건너뜀
+[11-26 21:51:40] E16c 이미 완료 → 건너뜀
+[11-26 21:51:40] E16d 이미 완료 → 건너뜀
+[11-26 21:51:40] E17 시작: ④ 손실에서 빼기 30 epoch 본 학습 (head_base와 같은 조건) → head_base와 비교 (예상 100분)
+[11-26 23:29:17]   평가 head_ign@960: 현장 재현율 73.1% 정밀도 74.6% 헛박스 59/프레임 MAE 10.7 | 정밀도90% 재현율 54.2% | 처음 보는 장소 재현율 72.4%
+[11-26 23:34:34]   다른 데이터 head_base: CrowdHuman 재현율 84.8% MAE 2.1 | JHU 재현율 53.4% MAE 41.5
+[11-26 23:34:34]   다른 데이터 head_ign: CrowdHuman 재현율 83.6% MAE 2.3 | JHU 재현율 61.0% MAE 34.3
+[11-26 23:34:34] E17 끝 (103분)
+[11-26 23:34:34] E18 시작: head_ign에서 n_site_mix와 같은 방식으로 현장 적응 (현장 + HT21 + CrowdHuman 2,000장) (예상 20분)
+[11-26 23:44:41]   평가 ign_site_mix@960: 현장 재현율 85.3% 정밀도 82.6% 헛박스 43/프레임 MAE 8.8 | 정밀도90% 재현율 78.8%
+[11-26 23:47:19]   다른 데이터 n_site_mix: CrowdHuman 재현율 82.7% MAE 2.5 | JHU 재현율 55.4% MAE 50.3
+[11-26 23:47:19]   다른 데이터 ign_site_mix: CrowdHuman 재현율 82.3% MAE 2.5 | JHU 재현율 57.8% MAE 48.9
+[11-26 23:47:19] E18 끝 (13분)
+[11-26 23:47:19] 모든 실험 완료 → 시작프로그램에서 자동 실행 해제
+[11-26 23:47:19] 전체 끝 → results/overnight/summary.md
+[11-27 06:36:07] [점검] E19: 간단 추적(깜박임 −67%) 넣고 경보 영상 2개 + 군중 영상 20개 다시 만들기
+[11-27 06:36:18]   영상 완료: alarm_mois_ht21_03_mix.mp4
+[11-27 06:36:27]   영상 완료: demo_ht21_03_mix.mp4
+[11-27 06:37:07]   군중 영상 다시 만듦: 0개
+[11-27 06:37:07] [점검] E20: 일반 머리 모델: YOLO11s + ④ + CrowdHuman + HT21(03 제외) + JHU train + 배경 조각 1,500 (make_general.py)
+[11-27 06:48:55]   평가 head_general@960: 현장 재현율 3.3% 정밀도 5.7% 헛박스 172/프레임 MAE 138.0 | 정밀도90% 재현율 0.0% | 처음 보는 장소 재현율 2.5%
+[11-27 06:49:22]   다른 데이터 head_base: CrowdHuman 재현율 90.3% MAE 3.0 | JHU 재현율 21.6% MAE 122.8
+[11-27 06:49:22]   다른 데이터 head_ign: CrowdHuman 재현율 93.1% MAE 2.0 | JHU 재현율 38.6% MAE 37.5
+[11-27 06:49:22]   다른 데이터 n_site_mix: CrowdHuman 재현율 91.7% MAE 1.7 | JHU 재현율 21.7% MAE 122.8
+[11-27 06:49:22]   다른 데이터 best: CrowdHuman 재현율 2.8% MAE 6.7 | JHU 재현율 2.0% MAE 117.2
+[11-27 06:49:22] [점검] E20 실패:
+Traceback (most recent call last):
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 477, in check
+    fn(); rows.append((eid, "통과", time.time() - t))
+    ~~^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 430, in <lambda>
+    lambda: gen_bench(other_data((train("head_general", "yolo11s.pt", ROOT / "data/general/general.yaml", 30, 960, 8, masked=True),
+            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                  evaluate("head_general", seen03=False))[1],
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 {"head_base": 0.15, "head_ign": None, "n_site_mix": None, "head_general": None}, cbins=True),
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      ["head_base", "head_ign", "n_site_mix", "head_general"])),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 202, in gen_bench
+    models = {pathlib.Path(k).stem: (YOLO(str(weights(k))), c, None) for k, c in conf.items()}
+                                              ~~~~~~~^^^
+  File "C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\src\overnight.py", line 294, in weights
+    raise FileNotFoundError(f"시작 가중치 없음: {p}")
+FileNotFoundError: 시작 가중치 없음: C:\Users\User\Desktop\컴퓨터비전_미니프로젝트\CrowdHuman\cv_project\models\best.pt
+
+[11-27 06:49:22] [점검] 끝: E0 건너뜀 (이미 완료), E1 건너뜀 (이미 완료), E2 건너뜀 (이미 완료), E3 건너뜀 (이미 완료), E4 건너뜀 (이미 완료), E5 건너뜀 (이미 완료), E6 건너뜀 (이미 완료), E7 건너뜀 (이미 완료), E8 건너뜀 (이미 완료), E9 건너뜀 (이미 완료), E10 건너뜀 (이미 완료), E11 건너뜀 (이미 완료), E12 건너뜀 (이미 완료), E13 건너뜀 (이미 완료), E14 건너뜀 (이미 완료), E15a 건너뜀 (이미 완료), E15b 건너뜀 (이미 완료), E16a 건너뜀 (이미 완료), E16b 건너뜀 (이미 완료), E16c 건너뜀 (이미 완료), E16d 건너뜀 (이미 완료), E17 건너뜀 (이미 완료), E18 건너뜀 (이미 완료), E19 통과, E20 실패
+[11-27 06:49:44] [점검] E20: 일반 머리 모델: YOLO11s + ④ + CrowdHuman + HT21(03 제외) + JHU train + 배경 조각 1,500 (make_general.py)
+[11-27 06:52:00]   평가 head_general@960: 현장 재현율 3.3% 정밀도 5.7% 헛박스 172/프레임 MAE 138.0 | 정밀도90% 재현율 0.0% | 처음 보는 장소 재현율 2.5%
+[11-27 06:52:06]   다른 데이터 head_base: CrowdHuman 재현율 90.3% MAE 3.0 | JHU 재현율 21.6% MAE 122.8
+[11-27 06:52:06]   다른 데이터 head_ign: CrowdHuman 재현율 93.1% MAE 2.0 | JHU 재현율 38.6% MAE 37.5
+[11-27 06:52:06]   다른 데이터 n_site_mix: CrowdHuman 재현율 91.7% MAE 1.7 | JHU 재현율 21.7% MAE 122.8
+[11-27 06:52:06]   다른 데이터 best: CrowdHuman 재현율 2.8% MAE 6.7 | JHU 재현율 2.0% MAE 117.2
+[11-27 06:52:36]   HT21-03: head_base 75% MAE 49.0 재현율 65.4% 정밀도 87.3% | head_ign 75% MAE 48.3 재현율 65.8% 정밀도 87.3% | n_site_mix 89% MAE 22.0 재현율 79.9% 정밀도 90.0% | head_general 15% MAE 165.7 재현율 0.0% 정밀도 0.0% | dm 107% MAE 13.8
+[11-27 06:52:37]   MOT20-02: head_base 97% MAE 2.0 | head_ign 87% MAE 5.0 | n_site_mix 87% MAE 5.3 | head_general 91% MAE 5.7 | dm 123% MAE 9.0
+[11-27 06:52:37]   MOT20-03: head_base 74% MAE 34.7 | head_ign 71% MAE 38.7 | n_site_mix 84% MAE 21.3 | head_general 18% MAE 109.0 | dm 88% MAE 16.5
+[11-27 06:52:38]   MOT20-05: head_base 83% MAE 36.3 | head_ign 69% MAE 64.7 | n_site_mix 95% MAE 12.0 | head_general 7% MAE 193.7 | dm 92% MAE 15.9
+[11-27 06:52:38] [점검] 끝: E20 통과
+[11-27 06:53:19] E0 이미 완료 → 건너뜀
+[11-27 06:53:19] E1 이미 완료 → 건너뜀
+[11-27 06:53:19] E2 이미 완료 → 건너뜀
+[11-27 06:53:19] E3 이미 완료 → 건너뜀
+[11-27 06:53:19] E4 이미 완료 → 건너뜀
+[11-27 06:53:19] E5 이미 완료 → 건너뜀
+[11-27 06:53:19] E6 이미 완료 → 건너뜀
+[11-27 06:53:19] E7 이미 완료 → 건너뜀
+[11-27 06:53:19] E8 이미 완료 → 건너뜀
+[11-27 06:53:19] E9 이미 완료 → 건너뜀
+[11-27 06:53:19] E10 이미 완료 → 건너뜀
+[11-27 06:53:19] E11 이미 완료 → 건너뜀
+[11-27 06:53:19] E12 이미 완료 → 건너뜀
+[11-27 06:53:19] E13 이미 완료 → 건너뜀
+[11-27 06:53:19] E14 이미 완료 → 건너뜀
+[11-27 06:53:19] E15a 이미 완료 → 건너뜀
+[11-27 06:53:19] E15b 이미 완료 → 건너뜀
+[11-27 06:53:19] E16a 이미 완료 → 건너뜀
+[11-27 06:53:19] E16b 이미 완료 → 건너뜀
+[11-27 06:53:19] E16c 이미 완료 → 건너뜀
+[11-27 06:53:19] E16d 이미 완료 → 건너뜀
+[11-27 06:53:19] E17 이미 완료 → 건너뜀
+[11-27 06:53:19] E18 이미 완료 → 건너뜀
+[11-27 06:53:19] E19 시작: 간단 추적(깜박임 −67%) 넣고 경보 영상 2개 + 군중 영상 20개 다시 만들기 (예상 40분)
+[11-27 06:56:34]   영상 완료: alarm_mois_ht21_03_mix.mp4
+[11-27 06:59:50]   영상 완료: demo_ht21_03_mix.mp4
+[11-27 07:15:03]   군중 영상 다시 만듦: 20개
+[11-27 07:15:03] E19 끝 (22분)
+[11-27 07:15:03] E20 시작: 일반 머리 모델: YOLO11s + ④ + CrowdHuman + HT21(03 제외) + JHU train + 배경 조각 1,500 (make_general.py) (예상 280분)
+[11-27 21:00:27] [점검] E20: 일반 머리 모델: YOLO11s + ④ + CrowdHuman + HT21(03 제외) + JHU train + 배경 조각 1,500 (make_general.py)
+[11-27 21:02:25]   평가 head_general@960: 현장 재현율 5.0% 정밀도 5.6% 헛박스 270/프레임 MAE 35.5 | 정밀도90% 재현율 0.0% | 처음 보는 장소 재현율 2.0%
+[11-27 21:02:55]   다른 데이터 head_base: CrowdHuman 재현율 90.3% MAE 3.0 | JHU 재현율 21.6% MAE 122.8
+[11-27 21:02:55]   다른 데이터 head_ign: CrowdHuman 재현율 93.1% MAE 2.0 | JHU 재현율 38.6% MAE 37.5
+[11-27 21:02:55]   다른 데이터 n_site_mix: CrowdHuman 재현율 91.7% MAE 1.7 | JHU 재현율 21.7% MAE 122.8
+[11-27 21:02:55]   다른 데이터 best: CrowdHuman 재현율 2.8% MAE 5.7 | JHU 재현율 1.7% MAE 120.0
+[11-27 21:03:29]   HT21-03: head_base 75% MAE 49.0 재현율 65.4% 정밀도 87.3% | head_ign 75% MAE 48.3 재현율 65.8% 정밀도 87.3% | n_site_mix 89% MAE 22.0 재현율 79.9% 정밀도 90.0% | head_general 18% MAE 160.3 재현율 0.3% 정밀도 1.9% | dm 107% MAE 13.8
+[11-27 21:03:29]   MOT20-02: head_base 97% MAE 2.0 | head_ign 87% MAE 5.0 | n_site_mix 87% MAE 5.3 | head_general 108% MAE 9.7 | dm 123% MAE 9.0
+[11-27 21:03:30]   MOT20-03: head_base 74% MAE 34.7 | head_ign 71% MAE 38.7 | n_site_mix 84% MAE 21.3 | head_general 19% MAE 107.7 | dm 88% MAE 16.5
+[11-27 21:03:30]   MOT20-05: head_base 83% MAE 36.3 | head_ign 69% MAE 64.7 | n_site_mix 95% MAE 12.0 | head_general 8% MAE 192.3 | dm 92% MAE 15.9
+[11-27 21:03:30] [점검] 끝: E20 통과
+[11-27 21:03:37] E0 이미 완료 → 건너뜀
+[11-27 21:03:37] E1 이미 완료 → 건너뜀
+[11-27 21:03:37] E2 이미 완료 → 건너뜀
+[11-27 21:03:37] E3 이미 완료 → 건너뜀
+[11-27 21:03:37] E4 이미 완료 → 건너뜀
+[11-27 21:03:37] E5 이미 완료 → 건너뜀
+[11-27 21:03:37] E6 이미 완료 → 건너뜀
+[11-27 21:03:37] E7 이미 완료 → 건너뜀
+[11-27 21:03:37] E8 이미 완료 → 건너뜀
+[11-27 21:03:37] E9 이미 완료 → 건너뜀
+[11-27 21:03:37] E10 이미 완료 → 건너뜀
+[11-27 21:03:37] E11 이미 완료 → 건너뜀
+[11-27 21:03:37] E12 이미 완료 → 건너뜀
+[11-27 21:03:37] E13 이미 완료 → 건너뜀
+[11-27 21:03:37] E14 이미 완료 → 건너뜀
+[11-27 21:03:37] E15a 이미 완료 → 건너뜀
+[11-27 21:03:37] E15b 이미 완료 → 건너뜀
+[11-27 21:03:37] E16a 이미 완료 → 건너뜀
+[11-27 21:03:37] E16b 이미 완료 → 건너뜀
+[11-27 21:03:37] E16c 이미 완료 → 건너뜀
+[11-27 21:03:37] E16d 이미 완료 → 건너뜀
+[11-27 21:03:37] E17 이미 완료 → 건너뜀
+[11-27 21:03:37] E18 이미 완료 → 건너뜀
+[11-27 21:03:37] E19 이미 완료 → 건너뜀
+[11-27 21:03:37] E20 시작: 일반 머리 모델: YOLO11s + ④ + CrowdHuman + HT21(03 제외) + JHU train + 배경 조각 1,500 (make_general.py) (예상 280분)
+[11-28 00:10:20]   평가 head_general@960: 현장 재현율 79.5% 정밀도 74.2% 헛박스 65/프레임 MAE 17.3 | 정밀도90% 재현율 66.6% | 처음 보는 장소 재현율 64.6%
+[11-28 00:20:26]   다른 데이터 head_base: CrowdHuman 재현율 84.8% MAE 2.1 | JHU 재현율 53.4% MAE 41.5
+[11-28 00:20:26]   다른 데이터 head_ign: CrowdHuman 재현율 83.6% MAE 2.3 | JHU 재현율 61.0% MAE 34.3
+[11-28 00:20:26]   다른 데이터 n_site_mix: CrowdHuman 재현율 82.7% MAE 2.5 | JHU 재현율 55.4% MAE 50.3
+[11-28 00:20:26]   다른 데이터 head_general: CrowdHuman 재현율 83.5% MAE 2.4 | JHU 재현율 28.7% MAE 60.4
+[11-28 00:21:34]   HT21-03: head_base 72% MAE 71.8 재현율 61.0% 정밀도 84.7% | head_ign 89% MAE 28.0 재현율 69.4% 정밀도 77.7% | n_site_mix 110% MAE 24.7 재현율 86.6% 정밀도 79.0% | head_general 84% MAE 41.8 재현율 71.5% 정밀도 85.3% | dm 107% MAE 21.1
+[11-28 00:22:10]   MOT20-02: head_base 98% MAE 3.6 | head_ign 98% MAE 3.6 | n_site_mix 104% MAE 3.7 | head_general 102% MAE 3.2 | dm 115% MAE 8.6
+[11-28 00:22:32]   MOT20-03: head_base 79% MAE 26.9 | head_ign 90% MAE 15.0 | n_site_mix 108% MAE 13.1 | head_general 98% MAE 8.0 | dm 94% MAE 11.1
+[11-28 00:23:05]   MOT20-05: head_base 83% MAE 33.4 | head_ign 88% MAE 22.8 | n_site_mix 110% MAE 19.7 | head_general 110% MAE 19.6 | dm 95% MAE 12.8
+[11-28 00:23:05] E20 끝 (199분)
+[11-28 00:23:05] 모든 실험 완료 → 시작프로그램에서 자동 실행 해제
+[11-28 00:23:05] 전체 끝 → results/overnight/summary.md

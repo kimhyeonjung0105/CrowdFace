@@ -26,3 +26,20 @@ results/*.mp4
 results/eval_dense/heads.npz
 # 결합 평가용 탐지·밀도 지도 저장 (JHU 파생, 큼)
 results/eval_hybrid/cache_*.npz
+# 광류 결과 프레임·영상 (HT21 화면이 들어 있어 따로 공유)
+results/flow/**/*.jpg
+results/flow/**/*.mp4
+# 결과 영상·탐지 저장 (HT21·MOT 화면/파생, 큼)
+results/**/*.mp4
+results/**/*.npz
+# 데이터셋 화면이 들어간 그림·PDF (HT21·MOT20·MOT16 프레임, 배경 사진)
+results/check_floor/*.jpg
+results/check_floor/*_p50.png
+results/check_floor/*_p80.png
+results/obj_filter/*.jpg
+results/overnight/*.jpg
+results/report_video/thumbs.jpg
+results/video_accuracy_report.pdf
+# 학습 진행 막대 기록 (수십 MB) · 실행 중 표시
+results/overnight/console.txt
+results/overnight/running.pid

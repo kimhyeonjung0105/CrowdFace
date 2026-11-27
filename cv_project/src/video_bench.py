@@ -174,8 +174,10 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("what", nargs="?", default="all"); ap.add_argument("--only")
     ap.add_argument("--force", action="store_true", help="이미 만든 영상도 다시 만듦 (추적 넣고 다시 뽑을 때)")
     ap.add_argument("--max-frames", type=int, help="영상마다 앞 N프레임만 (점검용)")
+    ap.add_argument("--model", help="render에 쓸 다른 머리 모델 (예: head_general) → videos/<모델>/, 군중영상_<모델>/ 에 따로 저장")
+    ap.add_argument("--conf", type=float, help="--model의 신뢰도 기준")
     a = ap.parse_args()
-    global MAX_RENDER
+    global MAX_RENDER, MODEL_NAME, SHOW
     if a.max_frames: MAX_RENDER = a.max_frames
     OUT.mkdir(parents=True, exist_ok=True); (OUT / "videos").mkdir(exist_ok=True)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -194,14 +196,17 @@ def main():
             print(f"{s['name']:14s} 기준({r['ref']}) 평균 {r['ref_mean']:.0f}명 | " +
                   " | ".join(f"{k} {v['ratio']:.0%} MAE {v['MAE']:.1f}" for k, v in mm.items()) + f"  ({time.time() - t:.0f}초)", flush=True)
     if a.what in ("render", "all"):
-        m = YOLO(str(ROOT / "models" / f"{MODEL_NAME}.pt")); conf = MODELS[MODEL_NAME][1]
+        vdir = OUT / "videos"
+        if a.model:                                             # 다른 모델은 따로 저장 (기본 n_site_mix 영상은 그대로 둠)
+            MODEL_NAME = a.model; SHOW = SHOW.parent / f"군중영상_{a.model}"; vdir = vdir / a.model; vdir.mkdir(exist_ok=True)
+        m = YOLO(str(ROOT / "models" / f"{MODEL_NAME}.pt")); conf = a.conf if a.conf else MODELS[MODEL_NAME][1]
         SHOW.mkdir(parents=True, exist_ok=True)
         for s in seqs:
-            out = OUT / "videos" / f"{s['name']}.mp4"
+            out = vdir / f"{s['name']}.mp4"
             if out.exists() and not a.only and not a.force:
                 continue
             if a.max_frames:                                    # 점검: 결과 폴더·보는 폴더를 건드리지 않음
-                out = OUT / "videos" / f"_check_{s['name']}.mp4"
+                out = vdir / f"_check_{s['name']}.mp4"
             t = time.time(); render(s, m, conf, dm, dev, out)
             if a.max_frames:
                 out.unlink(missing_ok=True); continue

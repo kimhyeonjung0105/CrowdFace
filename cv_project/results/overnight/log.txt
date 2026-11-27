@@ -481,3 +481,15 @@ FileNotFoundError: 시작 가중치 없음: C:\Users\User\Desktop\컴퓨터비�
 [11-28 00:23:05] E20 끝 (199분)
 [11-28 00:23:05] 모든 실험 완료 → 시작프로그램에서 자동 실행 해제
 [11-28 00:23:05] 전체 끝 → results/overnight/summary.md
+[11-28 05:34:54] E20 시작: 일반 머리 모델: YOLO11s + ④ + CrowdHuman + HT21(03 제외) + JHU train + 배경 조각 1,500 (make_general.py) (예상 280분)
+[11-28 08:25:41]   평가 head_general@960: 현장 재현율 80.8% 정밀도 77.1% 헛박스 57/프레임 MAE 13.2 | 정밀도90% 재현율 70.2% | 처음 보는 장소 재현율 65.0%
+[11-28 08:35:42]   다른 데이터 head_base: CrowdHuman 재현율 84.8% MAE 2.1 | JHU 재현율 53.4% MAE 41.5
+[11-28 08:35:42]   다른 데이터 head_ign: CrowdHuman 재현율 83.6% MAE 2.3 | JHU 재현율 61.0% MAE 34.3
+[11-28 08:35:42]   다른 데이터 n_site_mix: CrowdHuman 재현율 82.7% MAE 2.5 | JHU 재현율 55.4% MAE 50.3
+[11-28 08:35:42]   다른 데이터 head_general: CrowdHuman 재현율 85.6% MAE 2.1 | JHU 재현율 62.2% MAE 36.5
+[11-28 08:36:45]   HT21-03: head_base 72% MAE 71.8 재현율 61.0% 정밀도 84.7% | head_ign 89% MAE 28.0 재현율 69.4% 정밀도 77.7% | n_site_mix 110% MAE 24.7 재현율 86.6% 정밀도 79.0% | head_general 86% MAE 35.2 재현율 73.9% 정밀도 85.5% | dm 107% MAE 21.1
+[11-28 08:37:19]   MOT20-02: head_base 98% MAE 3.6 | head_ign 98% MAE 3.6 | n_site_mix 104% MAE 3.7 | head_general 98% MAE 2.9 | dm 115% MAE 8.6
+[11-28 08:37:40]   MOT20-03: head_base 79% MAE 26.9 | head_ign 90% MAE 15.0 | n_site_mix 108% MAE 13.1 | head_general 95% MAE 8.8 | dm 94% MAE 11.1
+[11-28 08:38:10]   MOT20-05: head_base 83% MAE 33.4 | head_ign 88% MAE 22.8 | n_site_mix 110% MAE 19.7 | head_general 108% MAE 16.4 | dm 95% MAE 12.8
+[11-28 08:38:10] E20 끝 (183분)
+[11-28 08:38:10] 전체 끝 → results/overnight/summary.md

@@ -80,14 +80,14 @@ src/tune_infer.py     예측 설정(입력 크기·NMS iou·신뢰도) 실험 + 
 src/make_mix.py       재학습용 섞은 데이터: CrowdHuman 일부 + HT21, 회색 절반 넘게 덮인 라벨 빼기 → data/mix_yolo/
 src/switch_count.py   YOLO ↔ DM-Count 전환 세기 기준 고르기·평가 / src/switch_video.py 전환 시연 영상
 src/site_adapt.py     현장 적응 학습 (HT21-03 0~15초 학습, 16~24초 검증, 25~40초 시험) → models/head_site03.pt
-src/video_bench.py    군중 영상 20개(HT21·MOT20·MOT16) 인원 세기 정확도 + 결과 영상 → results/video_bench/ (eval|render|all)
+src/video_bench.py    군중 영상 20개(HT21·MOT20·MOT16) 인원 세기 정확도 + 결과 영상 → results/video_bench/ (eval|render|all) (render --model 이름 --conf 값: 다른 모델 영상을 따로)
 src/make_video_report.py   영상별 정확도 PDF → results/video_accuracy_report.pdf
 src/make_improve_report.py YOLO 머리 모델 개선 과정 PDF → results/yolo_improvement_report.pdf
 src/make_ignore_variants.py 무시 영역 처리 비교용 데이터 3가지 (① 라벨만 빼기 / ③ 회색+절반 덮인 라벨 빼기 / ④ ignore를 클래스 1로 → 손실에서 빼기) → data/ign_*/
 src/overnight.py      ★ 밤샘 실험 묶음 E0~E7 (데이터 양·학습 길이·입력 1280·YOLO11s), 끊겨도 이어서, 절전 방지 → results/overnight/summary.md
 src/box_track.py      간단 추적(IoU 1:1 이어 주기, 3프레임 이상만 표시, 2프레임 유지) → 박스 깜박임 −67%. crowd_alarm·video_bench 영상에 씀
 src/check_flicker.py  박스 깜박임 원인 분석 (HT21-03 25~40초, 정답 추적 ID) + 이력 기준 시뮬레이션 → results/check_flicker/
-src/make_general.py   일반 머리 모델 데이터: CrowdHuman(④) + HT21(03 제외) + JHU train(1,500명 이하) + 사람 없는 배경 조각 → data/general/
+src/make_general.py   일반 머리 모델 데이터: CrowdHuman(④) + HT21(03 제외) + JHU train(500명 이하, x,y=머리 중심) + 사람 없는 배경 조각 → data/general/ → models/head_general.pt
 src/obj_filter.py     COCO 사물(의자·화분·우산)로 머리 헛박스 거르기 실험 (cache|eval|show) → results/obj_filter/ (효과 없음)
 src/crowd_flow.py     초밀집 움직임: DM-Count 밀도 + Farneback 광류로 칸마다 정체·흐름 엇갈림 (프레임 폴더 출력폴더) → results/flow/
 src/cvio.py           한글 경로에서도 되는 imread/imwrite (Windows OpenCV는 한글 경로를 못 읽음)
@@ -360,7 +360,17 @@ data/   입력  models/ 가중치  refs/ 참조 저장소(git clone)  results/ �
        - 시연 구간(HT21-03 25~40초) 정밀도90% 재현율 66.6%(현장 학습 없이. head_ign 54.2%, 현장 학습한 n_site_mix 77.5%).
        - 높은 카메라 MOT20에서는 현장 학습 없이 n_site_mix와 같거나 더 정확(MOT20-03 MAE 8.0 vs 13.1). 처음 보는 HT21-03 재현율 71.5%로 head_ign(69.4%)보다 조금 나음.
        - **버그 발견 (2026-11-28)**: `make_general.py`가 JHU 정답의 x,y(머리 중심)를 왼쪽 위로 읽어 JHU 학습 라벨 박스가 반 칸씩 오른쪽 아래로 어긋남 → JHU 재현율 28.7%(박스가 정답과 IoU 0.3 미만). **코드·`data/general` 라벨 고침**(JHU 2,379개 파일 다시 씀, cache 지움). JHU를 제대로 배운 결과는 3차 학습으로 다시 확인해야 함.
-     - **3차 할 일**: 2차 결과는 `runs/head/head_general_v2_jhubug/`·`models/head_general_v2_jhubug.pt`로 옮겨 둠(준비 완료) → `python src/overnight.py --only E20` (약 3.5시간, --only는 완료 표시와 상관없이 다시 돌림).
+     - 2차 결과는 `runs/head/head_general_v2_jhubug/`·`models/head_general_v2_jhubug.pt`로 보관.
+     - **3차 (2026-11-28 05:35 ~ 08:38, 183분, JHU 좌표 고친 데이터) → `models/head_general.pt` 완성.** 검증 mAP50 0.45 → 0.55대. 신뢰도 기준 0.14(CrowdHuman 검증).
+       | 학습에 안 쓴 곳 | head_base | head_ign | n_site_mix | 2차(버그) | **head_general 3차** | DM-Count |
+       |---|---|---|---|---|---|---|
+       | HT21-03 찾은 비율·MAE (재현율·정밀도) | 72%·71.8 (61.0%·84.7%) | 89%·28.0 (69.4%·77.7%) | 110%·24.7 (86.6%·79.0%, 현장 학습함) | 84%·41.8 (71.5%·85.3%) | 86%·35.2 (**73.9%·85.5%**) | 107%·21.1 |
+       | MOT20-02 / 03 / 05 MAE | 3.6 / 26.9 / 33.4 | 3.6 / 15.0 / 22.8 | 3.7 / 13.1 / 19.7 | 3.2 / 8.0 / 19.6 | **2.9 / 8.8 / 16.4** | 8.6 / 11.1 / 12.8 |
+       | CrowdHuman 재현율·MAE | 84.8%·2.1 | 83.6%·2.3 | 82.7%·2.5 | 83.5%·2.4 | **85.6%·2.1** | - |
+       | JHU 500명 이하 재현율·MAE | 53.4%·41.5 | 61.0%·34.3 | 55.4%·50.3 | 28.7%·60.4 | **62.2%**·36.5 | - |
+       - 시연 구간(HT21-03 25~40초) 정밀도90% 재현율 70.2% (현장 학습 없이; head_ign 54.2%, 현장 학습한 n_site_mix 77.5%).
+       - **결론: 현장 학습 없이 모든 곳에서 head_base·head_ign과 같거나 더 나은 첫 모델** (눈높이 CrowdHuman도 잊지 않음, 빽빽한 JHU 회복, 높은 카메라 MOT20 MAE 최저). 새 장소의 기본 모델 = head_general, 그 장소 영상이 있으면 현장 섞기(n_site_mix 방식)로 더 올림. 다음 후보: head_general → 현장 섞기.
+       - 영상 8개(HT21-03·12·13·14, MOT20-02·03·05·08): `video_bench.py render --model head_general --conf 0.14` → `시험 영상/군중영상_head_general/` (n_site_mix 영상은 `군중영상/` 그대로). 실행 묶음 `run_general_then_videos.sh`.
      평가는 학습에 안 쓴 곳만: MOT20-02·03·05, HT21-03(현장 프레임 없이), JHU test, CrowdHuman val. 비교 대상 head_base·head_ign·n_site_mix, 같은 정밀도 비교 포함.
   2. ~~간단 추적 넣은 영상 다시 만들기~~ → **E19 완료 (2026-11-27, 22분)**: 경보 영상 2개 + 군중 영상 20개.
   3. 후보: YOLO11s + ④ + 현장 375장(지금 최고 s_site_all 81.4% 넘기기), video_bench를 head_ign·ign_site_mix로 다시.

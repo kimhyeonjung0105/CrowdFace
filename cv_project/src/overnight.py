@@ -213,6 +213,22 @@ def gen_bench(r, names):
     return r
 
 
+def gen_compare(name, do_train):
+    """E21~E23 공통: 학습 → 현장/처음 보는 장소 평가 → CrowdHuman·JHU(빽빽함별) → 높은 카메라 영상 4개. 비교 기준은 head_general"""
+    do_train()
+    r = evaluate(name, seen03=False)
+    r = other_data(r, {"head_general": None, name: None}, cbins=True)
+    return gen_bench(r, ["head_general", name])
+
+
+def pseudo_data(teacher, tag):
+    """자기 학습 2회차용: teacher 모델로 가짜 정답을 다시 만듦 (점검 모드면 영상마다 앞 30프레임만, data/pseudo_check)"""
+    import pseudo_label as PL
+    if CHECK:
+        return PL.make(str(weights(teacher)), "check", limit=30)
+    return PL.make(teacher, tag)
+
+
 def eqprec(models):
     """GPU 대기 목록 2: YOLO26n vs head_base를 '같은 정밀도'로 맞춰 JHU 빽빽함별 재현율 비교 (E12는 기준이 달라 정밀도가 달랐음)"""
     import eval_unseen as U
@@ -432,6 +448,15 @@ EXPS = [
                                    evaluate("head_general", seen03=False))[1],
                                   {"head_base": 0.15, "head_ign": None, "n_site_mix": None, "head_general": None}, cbins=True),
                        ["head_base", "head_ign", "n_site_mix", "head_general"])),
+    # ---- 2026-11-28: 처음 보는 곳 성능 최대로 (자기 학습 · 비교용 같은 길이 추가 학습 · 큰 모델) ----
+    ("E21c", "비교용: head_general을 general 데이터만으로 10 epoch 더 (자기 학습 효과가 '더 오래 학습' 덕인지 가르기)", 70,
+     lambda: gen_compare("head_more10", lambda: train("head_more10", "head_general.pt", ROOT / "data/general/general.yaml", 10, 960, 4, masked=True))),
+    ("E21", "자기 학습 1회차: 정답 없는 높은 카메라 영상 6개(HT21-11~15, MOT20-08)의 가짜 정답(pseudo_label.py r1) + general → head_general에서 10 epoch", 75,
+     lambda: gen_compare("head_ps1", lambda: train("head_ps1", "head_general.pt", ROOT / "data/pseudo_r1/pseudo.yaml", 10, 960, 4, masked=True))),
+    ("E22", "자기 학습 2회차: head_ps1로 가짜 정답을 다시 만들어(r2) head_general에서 10 epoch", 85,
+     lambda: gen_compare("head_ps2", lambda: train("head_ps2", "head_general.pt", pseudo_data("head_ps1", "r2"), 10, 960, 4, masked=True))),
+    ("E23", "모델 크기 s → m: YOLO11m + ④ + general 데이터 30 epoch (batch 2, GPU 메모리 때문)", 420,
+     lambda: gen_compare("head_general_m", lambda: train("head_general_m", "yolo11m.pt", ROOT / "data/general/general.yaml", 30, 960, 2, masked=True))),
 ]
 
 

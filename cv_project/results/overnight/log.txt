@@ -493,3 +493,80 @@ FileNotFoundError: 시작 가중치 없음: C:\Users\User\Desktop\컴퓨터비�
 [11-28 08:38:10]   MOT20-05: head_base 83% MAE 33.4 | head_ign 88% MAE 22.8 | n_site_mix 110% MAE 19.7 | head_general 108% MAE 16.4 | dm 95% MAE 12.8
 [11-28 08:38:10] E20 끝 (183분)
 [11-28 08:38:10] 전체 끝 → results/overnight/summary.md
+[11-28 16:58:35] [점검] E21c: 비교용: head_general을 general 데이터만으로 10 epoch 더 (자기 학습 효과가 '더 오래 학습' 덕인지 가르기)
+[11-28 16:59:48]   평가 head_more10@960: 현장 재현율 77.1% 정밀도 70.6% 헛박스 103/프레임 MAE 29.5 | 정밀도90% 재현율 61.5% | 처음 보는 장소 재현율 89.2%
+[11-28 17:00:16]   다른 데이터 head_general: CrowdHuman 재현율 91.7% MAE 1.0 | JHU 재현율 30.2% MAE 78.3
+[11-28 17:00:16]   다른 데이터 best: CrowdHuman 재현율 93.1% MAE 1.0 | JHU 재현율 30.1% MAE 78.3
+[11-28 17:00:44]   HT21-03: head_general 58% MAE 83.0 재현율 55.9% 정밀도 97.0% | head_more10 70% MAE 58.0 재현율 65.9% 정밀도 93.7% | dm 107% MAE 13.8
+[11-28 17:00:45]   MOT20-02: head_general 87% MAE 5.0 | head_more10 90% MAE 4.0 | dm 123% MAE 9.0
+[11-28 17:00:45]   MOT20-03: head_general 72% MAE 37.3 | head_more10 81% MAE 25.3 | dm 88% MAE 16.5
+[11-28 17:00:45]   MOT20-05: head_general 84% MAE 33.7 | head_more10 95% MAE 10.3 | dm 92% MAE 15.9
+[11-28 17:00:45] [점검] 끝: E21c 통과
+[11-28 17:00:48] E21c 시작: 비교용: head_general을 general 데이터만으로 10 epoch 더 (자기 학습 효과가 '더 오래 학습' 덕인지 가르기) (예상 70분)
+[11-28 17:57:06]   평가 head_more10@960: 현장 재현율 77.9% 정밀도 76.4% 헛박스 57/프레임 MAE 9.7 | 정밀도90% 재현율 66.3% | 처음 보는 장소 재현율 59.5%
+[11-28 18:02:03]   다른 데이터 head_general: CrowdHuman 재현율 85.6% MAE 2.1 | JHU 재현율 62.2% MAE 36.5
+[11-28 18:02:03]   다른 데이터 head_more10: CrowdHuman 재현율 85.7% MAE 2.1 | JHU 재현율 61.0% MAE 40.2
+[11-28 18:03:03]   HT21-03: head_general 86% MAE 35.2 재현율 73.9% 정밀도 85.5% | head_more10 79% MAE 53.8 재현율 69.6% 정밀도 88.0% | dm 107% MAE 21.1
+[11-28 18:03:34]   MOT20-02: head_general 98% MAE 2.9 | head_more10 98% MAE 3.0 | dm 115% MAE 8.6
+[11-28 18:03:52]   MOT20-03: head_general 95% MAE 8.8 | head_more10 98% MAE 8.6 | dm 94% MAE 11.1
+[11-28 18:04:20]   MOT20-05: head_general 108% MAE 16.4 | head_more10 115% MAE 28.8 | dm 95% MAE 12.8
+[11-28 18:04:20] E21c 끝 (64분)
+[11-28 18:04:20] 전체 끝 → results/overnight/summary.md
+[11-28 18:04:23] [점검] E21: 자기 학습 1회차: 정답 없는 높은 카메라 영상 6개(HT21-11~15, MOT20-08)의 가짜 정답(pseudo_label.py r1) + general → head_general에서 10 epoch
+[11-28 18:05:36]   평가 head_ps1@960: 현장 재현율 76.9% 정밀도 71.0% 헛박스 101/프레임 MAE 27.0 | 정밀도90% 재현율 61.7% | 처음 보는 장소 재현율 88.7%
+[11-28 18:05:39]   다른 데이터 head_general: CrowdHuman 재현율 91.7% MAE 1.0 | JHU 재현율 30.2% MAE 78.3
+[11-28 18:05:39]   다른 데이터 best: CrowdHuman 재현율 93.1% MAE 1.3 | JHU 재현율 30.1% MAE 80.8
+[11-28 18:06:08]   HT21-03: head_general 58% MAE 83.0 재현율 55.9% 정밀도 97.0% | head_ps1 72% MAE 55.0 재현율 67.0% 정밀도 93.1% | dm 107% MAE 13.8
+[11-28 18:06:08]   MOT20-02: head_general 87% MAE 5.0 | head_ps1 90% MAE 4.0 | dm 123% MAE 9.0
+[11-28 18:06:09]   MOT20-03: head_general 72% MAE 37.3 | head_ps1 81% MAE 24.7 | dm 88% MAE 16.5
+[11-28 18:06:09]   MOT20-05: head_general 84% MAE 33.7 | head_ps1 96% MAE 8.3 | dm 92% MAE 15.9
+[11-28 18:06:09] [점검] 끝: E21 통과
+[11-28 18:06:12] E21 시작: 자기 학습 1회차: 정답 없는 높은 카메라 영상 6개(HT21-11~15, MOT20-08)의 가짜 정답(pseudo_label.py r1) + general → head_general에서 10 epoch (예상 75분)
+[11-28 19:04:36]   평가 head_ps1@960: 현장 재현율 79.1% 정밀도 79.1% 헛박스 50/프레임 MAE 8.9 | 정밀도90% 재현율 70.4% | 처음 보는 장소 재현율 64.5%
+[11-28 19:09:34]   다른 데이터 head_general: CrowdHuman 재현율 85.6% MAE 2.1 | JHU 재현율 62.2% MAE 36.5
+[11-28 19:09:34]   다른 데이터 head_ps1: CrowdHuman 재현율 85.7% MAE 2.1 | JHU 재현율 60.2% MAE 39.2
+[11-28 19:10:34]   HT21-03: head_general 86% MAE 35.2 재현율 73.9% 정밀도 85.5% | head_ps1 84% MAE 41.3 재현율 72.8% 정밀도 86.4% | dm 107% MAE 21.1
+[11-28 19:11:05]   MOT20-02: head_general 98% MAE 2.9 | head_ps1 101% MAE 2.8 | dm 115% MAE 8.6
+[11-28 19:11:23]   MOT20-03: head_general 95% MAE 8.8 | head_ps1 94% MAE 10.7 | dm 94% MAE 11.1
+[11-28 19:11:50]   MOT20-05: head_general 108% MAE 16.4 | head_ps1 111% MAE 20.6 | dm 95% MAE 12.8
+[11-28 19:11:50] E21 끝 (66분)
+[11-28 19:11:50] 전체 끝 → results/overnight/summary.md
+[11-28 19:11:54] [점검] E22: 자기 학습 2회차: head_ps1로 가짜 정답을 다시 만들어(r2) head_general에서 10 epoch
+[11-28 19:13:38]   평가 head_ps2@960: 현장 재현율 77.4% 정밀도 71.8% 헛박스 98/프레임 MAE 25.0 | 정밀도90% 재현율 61.7% | 처음 보는 장소 재현율 89.7%
+[11-28 19:13:42]   다른 데이터 head_general: CrowdHuman 재현율 91.7% MAE 1.0 | JHU 재현율 30.2% MAE 78.3
+[11-28 19:13:42]   다른 데이터 best: CrowdHuman 재현율 93.1% MAE 1.0 | JHU 재현율 30.5% MAE 79.8
+[11-28 19:14:11]   HT21-03: head_general 58% MAE 83.0 재현율 55.9% 정밀도 97.0% | head_ps2 72% MAE 55.7 재현율 66.4% 정밀도 92.9% | dm 107% MAE 13.8
+[11-28 19:14:11]   MOT20-02: head_general 87% MAE 5.0 | head_ps2 90% MAE 4.0 | dm 123% MAE 9.0
+[11-28 19:14:11]   MOT20-03: head_general 72% MAE 37.3 | head_ps2 82% MAE 24.3 | dm 88% MAE 16.5
+[11-28 19:14:12]   MOT20-05: head_general 84% MAE 33.7 | head_ps2 96% MAE 9.0 | dm 92% MAE 15.9
+[11-28 19:14:12] [점검] 끝: E22 통과
+[11-28 19:14:14] E22 시작: 자기 학습 2회차: head_ps1로 가짜 정답을 다시 만들어(r2) head_general에서 10 epoch (예상 85분)
+[11-28 20:15:33]   평가 head_ps2@960: 현장 재현율 79.6% 정밀도 78.4% 헛박스 52/프레임 MAE 13.4 | 정밀도90% 재현율 66.5% | 처음 보는 장소 재현율 69.0%
+[11-28 20:20:33]   다른 데이터 head_general: CrowdHuman 재현율 85.6% MAE 2.1 | JHU 재현율 62.2% MAE 36.5
+[11-28 20:20:33]   다른 데이터 head_ps2: CrowdHuman 재현율 84.5% MAE 2.2 | JHU 재현율 61.4% MAE 35.6
+[11-28 20:21:33]   HT21-03: head_general 86% MAE 35.2 재현율 73.9% 정밀도 85.5% | head_ps2 89% MAE 33.3 재현율 74.0% 정밀도 83.6% | dm 107% MAE 21.1
+[11-28 20:22:04]   MOT20-02: head_general 98% MAE 2.9 | head_ps2 102% MAE 2.9 | dm 115% MAE 8.6
+[11-28 20:22:22]   MOT20-03: head_general 95% MAE 8.8 | head_ps2 91% MAE 13.4 | dm 94% MAE 11.1
+[11-28 20:22:50]   MOT20-05: head_general 108% MAE 16.4 | head_ps2 105% MAE 10.8 | dm 95% MAE 12.8
+[11-28 20:22:50] E22 끝 (69분)
+[11-28 20:22:50] 전체 끝 → results/overnight/summary.md
+[11-28 22:08:13] [점검] E23: 모델 크기 s → m: YOLO11m + ④ + general 데이터 30 epoch (batch 2, GPU 메모리 때문)
+[11-28 22:09:46]   평가 head_general_m@960: 현장 재현율 0.2% 정밀도 2.9% 헛박스 17/프레임 MAE 303.5 | 정밀도90% 재현율 0.0% | 처음 보는 장소 재현율 0.0%
+[11-28 22:10:15]   다른 데이터 head_general: CrowdHuman 재현율 91.7% MAE 1.0 | JHU 재현율 30.2% MAE 78.3
+[11-28 22:10:15]   다른 데이터 best: CrowdHuman 재현율 1.4% MAE 12.0 | JHU 재현율 0.2% MAE 159.7
+[11-28 22:10:44]   HT21-03: head_general 58% MAE 83.0 재현율 55.9% 정밀도 97.0% | head_general_m 12% MAE 172.0 재현율 1.4% 정밀도 11.3% | dm 107% MAE 13.8
+[11-28 22:10:45]   MOT20-02: head_general 87% MAE 5.0 | head_general_m 136% MAE 14.3 | dm 123% MAE 9.0
+[11-28 22:10:45]   MOT20-03: head_general 72% MAE 37.3 | head_general_m 12% MAE 116.7 | dm 88% MAE 16.5
+[11-28 22:10:46]   MOT20-05: head_general 84% MAE 33.7 | head_general_m 3% MAE 202.0 | dm 92% MAE 15.9
+[11-28 22:10:46] [점검] 끝: E23 통과
+[11-29 02:41:22] E23 시작: 모델 크기 s → m: YOLO11m + ④ + general 데이터 30 epoch (batch 2, GPU 메모리 때문) (예상 420분)
+[11-29 06:44:01] E23 시작: 모델 크기 s → m: YOLO11m + ④ + general 데이터 30 epoch (batch 2, GPU 메모리 때문) (예상 420분)
+[11-29 12:44:11]   평가 head_general_m@960: 현장 재현율 82.6% 정밀도 80.4% 헛박스 48/프레임 MAE 9.3 | 정밀도90% 재현율 72.6% | 처음 보는 장소 재현율 71.2%
+[11-29 12:50:13]   다른 데이터 head_general: CrowdHuman 재현율 85.6% MAE 2.1 | JHU 재현율 62.2% MAE 36.5
+[11-29 12:50:13]   다른 데이터 head_general_m: CrowdHuman 재현율 87.1% MAE 2.0 | JHU 재현율 64.6% MAE 30.8
+[11-29 12:51:18]   HT21-03: head_general 86% MAE 35.2 재현율 73.9% 정밀도 85.5% | head_general_m 96% MAE 11.6 재현율 79.8% 정밀도 82.9% | dm 107% MAE 21.1
+[11-29 12:51:51]   MOT20-02: head_general 98% MAE 2.9 | head_general_m 96% MAE 3.1 | dm 115% MAE 8.6
+[11-29 12:52:11]   MOT20-03: head_general 95% MAE 8.8 | head_general_m 99% MAE 8.1 | dm 94% MAE 11.1
+[11-29 12:52:41]   MOT20-05: head_general 108% MAE 16.4 | head_general_m 111% MAE 21.0 | dm 95% MAE 12.8
+[11-29 12:52:41] E23 끝 (369분)
+[11-29 12:52:41] 전체 끝 → results/overnight/summary.md

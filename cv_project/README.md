@@ -135,6 +135,7 @@ git clone https://github.com/TencentYoutuResearch/CrowdCounting-P2PNet refs/Crow
 
 빠진 파일(가중치·데이터·참조 저장소)은 `python src\check_setup.py`로 점검하고, 받는 방법은 [CLAUDE.md](CLAUDE.md) 8절에 있습니다.
 학습한 머리 가중치(`models/head_*.pt`)와 CrowdHuman 데이터는 용량·라이선스 때문에 저장소에 없습니다.
+**최종 머리 모델 `head_general_m.pt`(YOLO11m, 신뢰도 기준 0.14)는 [Release v1.0-final](https://github.com/kimhyeonjung0105/CrowdFace/releases/tag/v1.0-final)에서 받아 `models/`에 넣으면 됩니다** (비상업·교육용).
 
 `models/yolo11n.pt`는 처음 한 번 `python -c "from ultralytics import YOLO; YOLO('yolo11n.pt')"`로 받은 뒤 models 폴더로 옮깁니다.
 

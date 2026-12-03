@@ -139,7 +139,46 @@ git clone https://github.com/TencentYoutuResearch/CrowdCounting-P2PNet refs/Crow
 
 `models/yolo11n.pt`는 처음 한 번 `python -c "from ultralytics import YOLO; YOLO('yolo11n.pt')"`로 받은 뒤 models 폴더로 옮깁니다.
 
-## 실행
+## 사용법 (최종 시스템)
+
+**1. 모델 받기** — 위 설치를 마친 뒤 최종 머리 모델을 `models/`에 넣습니다.
+
+```
+gh release download v1.0-final -R kimhyeonjung0105/CrowdFace -D models
+```
+(`gh`가 없으면 [Release 페이지](https://github.com/kimhyeonjung0105/CrowdFace/releases/tag/v1.0-final)에서 `head_general_m.pt`를 받아 `models/`에 넣기)
+
+**2. 실행** — 입력은 영상(mp4·avi·mov·mkv), 프레임 사진 폴더, 사진 한 장 모두 됩니다.
+
+```
+python src\crowd_alarm.py data\street.mp4 results\alarm.mp4
+```
+
+- 처음 실행하면 창이 뜹니다. 바닥 위 직사각형의 네 점을 **먼 왼쪽 → 먼 오른쪽 → 가까운 오른쪽 → 가까운 왼쪽** 순서로 클릭하고 Enter(R = 다시), 터미널에 그 직사각형의 실제 크기(m, 가로·세로)를 입력합니다.
+  설정은 `<입력>.floor.json`에 저장돼 다음부터 다시 묻지 않습니다.
+- 클릭 대신 숫자로 줄 수도 있습니다: `--floor x1,y1,x2,y2,x3,y3,x4,y4 --size 10,30`
+
+**3. 결과**
+- `results\alarm.mp4`: 머리 박스, 붐비는 2m 칸 색칠, 오른쪽 글자판(인원·가장 붐빈 칸 ㎡당 인원·경보 단계·위에서 본 바닥 지도)
+- `results\alarm.csv`: 경보 시작·해제 시각, 최대 ㎡당 인원, 구역 안 인원
+
+**자주 쓰는 옵션**
+
+| 옵션 | 기본 | 뜻 |
+|---|---|---|
+| `--model` | `head_general_m` | `models/` 안의 머리 가중치 이름 |
+| `--conf` | 0.14 | 인원 세기용 신뢰도 기준 (head_general_m 기준값) |
+| `--levels` | `3,5` | 경보 기준(㎡당 명): 행정안전부 가이드라인 주의 3 · 위험 5. 시연용으로 낮추려면 `1,1.67` |
+| `--switch` | 2 | 칸 밀도가 ㎡당 이 값 이상이면 밀도 지도(DM-Count)도 봄. `refs/DM-Count`가 없으면 `0`으로 끔 |
+| `--no-anomaly` | 켜짐 | 이상행동(처음 10초 = 평소 대비 갑자기 빨라짐·흩어짐) 보조 경보 끄기 |
+| `--imgsz` | 960 | YOLO 입력 크기. 사람이 작게 찍히면 1280 |
+| `--foot` | `auto` | 머리 → 발 위치 보정. 바로 위에서 찍은 영상이면 `0` |
+| `--max-sec` | - | 앞 N초만 처리 (시험용) |
+
+예) 시연 영상(HT21-03)을 시연용 기준으로: `python src\crowd_alarm.py data\ht21\HT21\train\HT21-03\img1 results\demo.mp4 --levels 1,1.67`
+(프레임 폴더 옆에 `gt/gt.txt` 정답이 있으면 화면에 실제 인원·재현율·인원 정확도도 함께 표시)
+
+## 실행 (초기 단계별 코드)
 
 ```
 python src\yolo_person.py   data\crowd.jpg results\yolo.jpg 1920  # 기존 기능: YOLO 전신 탐지만 (기준선)

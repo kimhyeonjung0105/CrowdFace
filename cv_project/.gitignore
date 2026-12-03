@@ -43,3 +43,7 @@ results/video_accuracy_report.pdf
 # 학습 진행 막대 기록 (수십 MB) · 실행 중 표시
 results/overnight/console.txt
 results/overnight/running.pid
+# 로컬 Claude Code 설정
+.claude/
+# 스톡 영상(Pexels) 캡처 모음 이미지
+results/web/*.jpg

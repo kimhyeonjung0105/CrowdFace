@@ -8,7 +8,10 @@ usage:
   --floor x1,y1,...,x4,y4  바닥 위 직사각형의 네 꼭짓점(사진 좌표). 순서: 먼 왼쪽 → 먼 오른쪽 → 가까운 오른쪽 → 가까운 왼쪽
   --size 가로,세로          그 직사각형의 실제 크기(m). 가로 = 1→2 변, 세로 = 2→3 변
                             둘 다 없으면 창이 떠서 바닥 네 점을 클릭하고, 크기는 터미널에 입력 → <입력>.floor.json 에 저장해 다음부터 재사용
-  --model head_base         models/ 안의 머리 가중치 이름 (P2 구조는 head_p2)
+  --model head_general_m    models/ 안의 머리 가중치 이름 (기본: 처음 보는 곳에서 가장 좋은 YOLO11m 일반 모델, 2026-11-29)
+  --switch 2                칸의 머리 탐지 밀도가 ㎡당 이 값 이상이면 그 칸은 밀도 지도(DM-Count)도 같이 봄 (0이면 끔)
+  --no-anomaly              평소 대비 이상행동 감시(머리 추적 → 속도·흩어짐, 처음 10초 = 평소) 끄기
+  (자동) 프레임 폴더 옆에 정답(gt/gt.txt, HT21 형식)이 있으면 화면에 실제 인원·탐지 인원·탐지율·인원 정확도를 같이 표시
   --imgsz 960               YOLO 입력 크기 (학습 크기 960, 사람이 작게 찍히면 1280 이상)
   --foot auto               머리 → 발 위치 보정(머리 박스 높이의 몇 배 아래가 발인지). 기본 auto: 전신 YOLO(X)로
                             발까지 보이는 사람을 찾아 이 카메라·이 머리 모델 기준 배수를 잰다(foot_calib.py).
@@ -65,7 +68,7 @@ def set_levels(ths):
         LEVEL_NOTE[:] = [f"시연용 기준 (㎡당 {'·'.join(f'{x:g}' for x in t)}명)", f"실제 기준: {real}"]
 NORMAL = (0, "정상", (60, 170, 90))
 HOLD = 5.0                                     # 같은 단계 이상이 몇 초 이어지면 경보
-COUNT_CONF = 0.15                              # 인원 세기용 신뢰도 기준 (아래 main의 설명 참고)
+COUNT_CONF = 0.14                              # 인원 세기용 신뢰도 기준 (head_general_m을 CrowdHuman 검증에서 '센 합 = 실제 합'으로 맞춘 값, head_base는 0.15)
 MIN_AREA = 2.0                                # 이보다 좁은 가장자리 칸은 계산 안 함 (작은 칸은 한두 명만 있어도 가짜 고밀도)
 
 
@@ -202,8 +205,11 @@ PANEL = 380
 
 def process(frame, model, floor, args, tracker=None):
     # max_det: Ultralytics 기본은 한 장에 300개까지 → 초밀집 장면(정답 338명 프레임도 있음)에서 잘리므로 늘림
-    r = model.predict(frame, imgsz=args.imgsz, conf=args.conf, max_det=1000, device=args.device, verbose=False)[0]
-    b = r.boxes.xyxy.cpu().numpy()
+    # 신뢰도 0.05까지 받아 두고(이상행동 추적이 '기준 바로 아래' 박스로도 사람을 이어 감), 인원·밀도에는 기준(args.conf) 이상만 씀
+    r = model.predict(frame, imgsz=args.imgsz, conf=min(0.05, args.conf), max_det=1000, device=args.device, verbose=False)[0]
+    dets = np.c_[r.boxes.xyxy.cpu().numpy(), r.boxes.conf.cpu().numpy()]
+    args._dets = dets
+    b = dets[dets[:, 4] >= args.conf, :4]
     if tracker is not None:          # 영상: 3프레임 이어진 박스만 + 2프레임 유지 → 깜박임·번쩍 헛박스 제거 (box_track.py)
         b = tracker.update(b)
     # 바닥 원근 변환은 '바닥 위의 점'에만 맞다 → 머리 대신 발 위치를 쓴다.
@@ -242,15 +248,17 @@ def ground_mask(frame, bg, heads=None, foot=4.8, thr=30):
     return cv2.GaussianBlur(m.astype(np.float32), (7, 7), 0)[..., None]
 
 
-def draw(frame, b, cells, n_in, floor, cur, alarm, held, t, args, bg=None):
+def draw(frame, b, cells, n_in, floor, cur, alarm, held, t, args, bg=None, extra=None):
     # 작은 영상(예: 960x540)은 오른쪽 글자판이 다 안 들어가므로 화면용으로만 키워서 그린다 (탐지는 원래 크기로 이미 끝남)
     k = max(1.0, 1000 / frame.shape[0])
     quad = floor.quad
     # 발 위치를 바닥 좌표(m)로 → 오른쪽 '위에서 본 바닥' 지도에 점으로 찍음 (원근 변환 결과를 그대로 보여 줌)
     feet_m = floor.to_floor(np.stack([(b[:, 0] + b[:, 2]) / 2, b[:, 3] + args.foot * (b[:, 3] - b[:, 1])], 1)) if len(b) else np.zeros((0, 2))
+    extra = extra or {}
+    runners = np.array(extra.get("뛰는 박스", []), float).reshape(-1, 4)
     if k > 1:
         frame = cv2.resize(frame, None, fx=k, fy=k, interpolation=cv2.INTER_LINEAR)
-        b = b * k; cells = [(d, n, p * k) for d, n, p in cells]; quad = quad * k
+        b = b * k; cells = [(d, n, p * k) for d, n, p in cells]; quad = quad * k; runners = runners * k
         bg = cv2.resize(bg, (frame.shape[1], frame.shape[0])) if bg is not None else None
     # 화면 정리 (2026-11-26, 사용자 의견 '칸 선 때문에 정신없고 붕 뜬 느낌'):
     #  - 안쪽 2m 칸 선 75개는 영상에 안 그림 → 칸 모양은 오른쪽 '위에서 본 바닥' 지도로 보여 줌
@@ -274,6 +282,8 @@ def draw(frame, b, cells, n_in, floor, cur, alarm, held, t, args, bg=None):
     img = blend(over, 0.9, 0.45).astype(np.uint8)
     for x1, y1, x2, y2 in b.astype(int):
         cv2.rectangle(img, (x1, y1), (x2, y2), (52, 104, 235), 2, cv2.LINE_AA)     # 머리 모델 색(보고서와 같은 주황)
+    for x1, y1, x2, y2 in runners.astype(int):                                    # 평소보다 훨씬 빠른 사람(뛰기)
+        cv2.rectangle(img, (x1 - 3, y1 - 3), (x2 + 3, y2 + 3), (40, 40, 230), 3, cv2.LINE_AA)
     H, W = img.shape[:2]
     canvas = Image.new("RGB", (W + PANEL, H), (17, 30, 50))
     canvas.paste(Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)), (0, 0))
@@ -287,14 +297,15 @@ def draw(frame, b, cells, n_in, floor, cur, alarm, held, t, args, bg=None):
     # 위에서 본 바닥 지도 (글자판 오른쪽 위): 2m 칸 색 + 사람 발 위치 점. 위 = 먼 쪽, 아래 = 카메라 쪽
     s = min(10.0, 300 / floor.d, 100 / floor.w)               # 1m = s px
     mw, mh = floor.w * s, floor.d * s
-    mx, my = W + PANEL - 24 - mw, 132
+    mx, my = W + PANEL / 2 - mw / 2, H - 100 - mh             # 글자판 아래쪽 가운데 (위쪽 큰 숫자와 안 겹치게)
     cap = "위에서 본 바닥"
     dr.text((mx + mw / 2 - dr.textlength(cap, font=R(14)) / 2, my - 24), cap, font=R(14), fill=(170, 185, 205))
     for (i, j, _, _), (d, n, _) in zip(floor.cells, cells):
         lv = level_of(d)
         cx0, cy0 = mx + i * CELL * s, my + j * CELL * s
-        dr.rectangle([cx0 + 1, cy0 + 1, cx0 + min(CELL, floor.w - i * CELL) * s - 1, cy0 + min(CELL, floor.d - j * CELL) * s - 1],
-                     fill=lv[2] if lv[0] else (38, 54, 78))
+        x1, y1 = cx0 + min(CELL, floor.w - i * CELL) * s - 1, cy0 + min(CELL, floor.d - j * CELL) * s - 1
+        if x1 > cx0 + 1 and y1 > cy0 + 1:                      # 바닥이 넓으면 칸이 몇 px뿐이라 끝 칸이 뒤집힐 수 있음
+            dr.rectangle([cx0 + 1, cy0 + 1, x1, y1], fill=lv[2] if lv[0] else (38, 54, 78))
     for fx, fy in feet_m:
         if 0 <= fx < floor.w and 0 <= fy < floor.d:
             dr.ellipse([mx + fx * s - 1.6, my + fy * s - 1.6, mx + fx * s + 1.6, my + fy * s + 1.6], fill=(255, 255, 255))
@@ -302,35 +313,46 @@ def draw(frame, b, cells, n_in, floor, cur, alarm, held, t, args, bg=None):
     cap = "▼ 카메라 쪽"
     dr.text((mx + mw / 2 - dr.textlength(cap, font=R(13)) / 2, my + mh + 4), cap, font=R(13), fill=(150, 165, 185))
 
+    # 글자판 간단히 (2026-11-29, 사용자 의견 '오른쪽 글이 너무 많아 번잡'): 큰 숫자 몇 개 + 단계 + 경보만.
+    # z점수·뛰기 기준·밀도 지도 칸 수·설정 설명은 화면에서 빼고 끝날 때 콘솔·CSV로만 남김
     x0, y = W + 28, 30
-    dr.text((x0, y), "CrowdFace 밀집도 경보", font=F(28), fill=(255, 255, 255)); y += 64
+    GRAY, WHITE = (150, 165, 185), (255, 255, 255)
+    dr.text((x0, y), "CrowdFace", font=F(28), fill=WHITE)
     if t is not None:
-        dr.text((x0, y), f"{t:6.1f}초", font=R(18), fill=(150, 165, 185)); y += 34
-    for k, v in [("머리 탐지 (화면 전체)", f"{len(b)}명"), ("분석 구역 안", f"{n_in}명"),
-                 ("가장 붐빈 2m 칸", f"㎡당 {best[0]:.1f}명" if best else "-")]:
-        dr.text((x0, y), k, font=R(20), fill=(170, 185, 205))
-        dr.text((x0, y + 26), v, font=F(36), fill=(255, 255, 255)); y += 92
-    dr.text((x0, y), "현재 단계", font=R(20), fill=(170, 185, 205))
-    dr.rounded_rectangle([x0, y + 30, x0 + 150, y + 86], 12, fill=cur[2])
-    dr.text((x0 + 75 - dr.textlength(cur[1], font=F(32)) / 2, y + 36), cur[1], font=F(32), fill=(255, 255, 255))
+        dr.text((x0 + 180, y + 8), f"{t:.1f}초", font=R(18), fill=GRAY)
+    y += 70
+    g = extra.get("정답")
+    if g is not None:                                           # 정답이 있는 영상(HT21): 실제 · 탐지 · 정확도 나란히
+        stats = [("실제", f"{g['실제']}명"), ("탐지", f"{g['탐지']}명"), ("정확도", f"{g['정확도']:.0%}")]
+    else:
+        stats = [("탐지 인원", f"{len(b)}명"), ("구역 안", f"{n_in}명")]
+    cw = (PANEL - 56) / len(stats)
+    for i, (k, v) in enumerate(stats):
+        dr.text((x0 + i * cw, y), k, font=R(18), fill=GRAY)
+        dr.text((x0 + i * cw, y + 24), v, font=F(34), fill=WHITE)
+    y += 90
+    dr.text((x0, y), "가장 붐빈 칸", font=R(18), fill=GRAY)
+    dr.text((x0, y + 24), f"㎡당 {best[0]:.1f}명" if best else "-", font=F(34), fill=WHITE); y += 96
+    dr.rounded_rectangle([x0, y, x0 + 150, y + 56], 12, fill=cur[2])             # 현재 단계
+    dr.text((x0 + 75 - dr.textlength(cur[1], font=F(32)) / 2, y + 6), cur[1], font=F(32), fill=WHITE)
     if t is not None and cur[0]:
-        dr.text((x0 + 166, y + 46), f"{held:.1f}초째", font=R(20), fill=(225, 230, 240))
-    y += 104
+        dr.text((x0 + 166, y + 16), f"{held:.1f}초째", font=R(20), fill=(225, 230, 240))
+    y += 72
     if t is not None:                                           # 영상일 때만 시간 조건 경보
         if alarm:
-            dr.rounded_rectangle([x0, y, x0 + PANEL - 56, y + 56], 10, fill=alarm[2])
-            dr.text((x0 + 14, y + 12), f"경보: {alarm[1]} ({HOLD:.0f}초 이상)", font=F(24), fill=(255, 255, 255))
+            dr.rounded_rectangle([x0, y, x0 + PANEL - 56, y + 52], 10, fill=alarm[2])
+            dr.text((x0 + 14, y + 10), f"경보: {alarm[1]}", font=F(26), fill=WHITE); y += 64
         else:
-            dr.text((x0, y + 14), f"경보 없음 (같은 단계 {HOLD:.0f}초 지속 시 경보)", font=R(18), fill=(150, 165, 185))
-        y += 76
+            dr.text((x0, y), "경보 없음", font=R(20), fill=GRAY); y += 36
+        if extra.get("경보"):                                    # 보조 경보: 평소 대비 이상행동은 울릴 때만 표시
+            dr.rounded_rectangle([x0, y, x0 + PANEL - 56, y + 44], 10, fill=(200, 40, 200))
+            dr.text((x0 + 12, y + 8), f"이상행동: {extra['경보']}", font=F(22), fill=WHITE); y += 54
+    lx = x0                                                     # 단계 색 범례 한 줄
     for th, name, c in LEVELS[::-1]:
-        dr.rectangle([x0, y + 5, x0 + 18, y + 23], fill=c)
-        dr.text((x0 + 28, y), f"{name}  ㎡당 {th:g}명 이상", font=R(19), fill=(225, 230, 240)); y += 30
-    note = [f"머리: 직접 학습한 YOLO11n ({args.model})", f"바닥 {floor.w:g}m × {floor.d:g}m, 원근 변환 · 칸 {CELL:g}m",
-            f"발: 머리 높이 × {args.foot:.2f} 아래 (전신 보정)",
-            *LEVEL_NOTE]
-    for i, l in enumerate(note):
-        dr.text((x0, H - 28 * len(note) - 12 + i * 28), l, font=R(16), fill=(150, 165, 185))
+        dr.rectangle([lx, H - 62, lx + 16, H - 46], fill=c)
+        txt = f"{name} {th:g}"; dr.text((lx + 22, H - 66), txt, font=R(16), fill=(225, 230, 240))
+        lx += 22 + dr.textlength(txt, font=R(16)) + 18
+    dr.text((x0, H - 36), f"㎡당 인원 · {LEVEL_NOTE[0] if LEVEL_NOTE else ''}", font=R(14), fill=GRAY)
     return cv2.cvtColor(np.array(canvas), cv2.COLOR_RGB2BGR)
 
 
@@ -383,13 +405,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("src"); ap.add_argument("out")
     ap.add_argument("--floor"); ap.add_argument("--size")
-    ap.add_argument("--model", default="head_base"); ap.add_argument("--imgsz", type=int, default=960)
+    ap.add_argument("--model", default="head_general_m"); ap.add_argument("--imgsz", type=int, default=960)
     # 신뢰도 기준 0.15: CrowdHuman 검증 4,370장에서 '센 인원 합 = 실제 인원 합'(100.4%)이 되는 값 (0.25면 87%로 덜 셈)
     ap.add_argument("--conf", type=float, default=COUNT_CONF); ap.add_argument("--foot", default="auto")
     ap.add_argument("--max-sec", type=float); ap.add_argument("--device", default=None)
     ap.add_argument("--levels", default="3,5", help="기준(㎡당 명). 2개 = 행정안전부 주의·위험(기본 3,5), 3개 = 서울시 주의·경계·심각(3,4,5). 시연 예: 1,1.67")
     ap.add_argument("--flat-grid", action="store_true", help="격자를 사람 위에 그대로 덧그림 (예전 방식). 기본은 바닥이 보이는 곳에만 칠함")
     ap.add_argument("--no-track", action="store_true", help="간단 추적 끄기 (프레임마다 따로 탐지, 예전 방식 — 박스가 깜박임)")
+    ap.add_argument("--switch", type=float, default=2.0, help="칸 탐지 밀도가 ㎡당 이 값 이상이면 밀도 지도(DM-Count)도 봄 (0 = 끔)")
+    ap.add_argument("--no-anomaly", action="store_true", help="평소 대비 이상행동 감시 끄기")
+    ap.add_argument("--base", type=float, default=10.0, help="이상행동 '평소' 학습 구간(초). 영상이 짧으면 줄임")
     a = ap.parse_args()
     set_levels(list(map(float, a.levels.split(","))))
     src, out = _pl.Path(a.src), _pl.Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
@@ -410,8 +435,13 @@ def main():
     model = YOLO(str(ROOT / "models" / f"{a.model}.pt"))
     a.foot = foot_factor(a, src, cap if is_video else None, first, model, cfg, cfg_path)
 
+    import alarm_addons; alarm_addons.BASE = a.base
+    from alarm_addons import DMSwitch, AnomalyWatch
+    dmsw = DMSwitch(floor, a.foot, a.switch, a.device) if a.switch != 0 else None   # 음수 = 모든 칸에서 밀도 지도도 봄 (머리가 점처럼 작은 초고도 카메라)
     if not is_video:
         b, cells, n_in = process(first, model, floor, a)
+        if dmsw:
+            dmsw.update(first, b, 0, 1); dd = dmsw.apply([c[0] for c in cells]); cells = [(d, n, p) for d, (_, n, p) in zip(dd, cells)]
         maxd = max((c[0] for c in cells), default=0)
         imwrite(str(out), draw(first, b, cells, n_in, floor, level_of(maxd), None, 0, None, a))
         print(f"머리 {len(b)}명, 구역 안 {n_in}명, 최대 ㎡당 {maxd:.2f}명 → {level_of(maxd)[1]}  저장: {out}")
@@ -423,6 +453,17 @@ def main():
     vw = None; alarm = Alarm(out.with_suffix(".csv")); i = 0; smooth = Smoother(SMOOTH * fps)
     from box_track import BoxTracker
     tracker = None if a.no_track else BoxTracker()
+    watch = None if a.no_anomaly else AnomalyWatch(floor, a.foot, fps, a.conf); anom = []
+    # 정답(HT21 gt/gt.txt: 프레임, id, x, y, w, h, 사용 여부, …)이 있으면 프레임마다 탐지를 정답과 비교해 화면에 표시
+    #  - 탐지율 = 실제 머리 중 박스 위치까지 맞게 찾은 비율(IoU 0.3 이상 1:1 짝) — 헛박스로는 안 오름
+    #  - 인원 정확도 = 1 − |탐지 수 − 실제 수| ÷ 실제 수 — 놓친 만큼 헛박스가 있으면 높게 나올 수 있어 탐지율과 같이 봄
+    gt = None; gstat = [0, 0, 0, 0.0]                                  # 맞힘 합, 실제 합, 프레임 수, 정확도 합
+    gtf = src / ".." / "gt" / "gt.txt" if src.is_dir() else None
+    if gtf is not None and gtf.exists():
+        g = np.loadtxt(gtf, delimiter=","); g = g[g[:, 6] == 1]
+        gt = {int(f): np.c_[g[g[:, 0] == f, 2:4], g[g[:, 0] == f, 2:4] + g[g[:, 0] == f, 4:6]] for f in np.unique(g[:, 0])}
+        from tune_infer import match
+        print("정답 있음:", gtf)
     while True:
         ok, fr = cap.read()
         if not ok or (a.max_sec and i / fps > a.max_sec):
@@ -430,10 +471,23 @@ def main():
         t = i / fps
         b, cells, n_in = process(fr, model, floor, a, tracker)
         sm = smooth([c[0] for c in cells])                          # 칸별 1초 평균 → 표시·단계·경보 모두 이 값
+        extra = {}
+        if dmsw:                                                    # 빽빽한 칸은 밀도 지도도 봄
+            dmsw.update(fr, a._dets[a._dets[:, 4] >= a.conf, :4], i, fps); sm = dmsw.apply(sm); extra["밀도지도칸"] = dmsw.n_used
+        if watch:
+            extra.update(watch.update(i, a._dets))
+            if bool(extra.get("경보")) != bool(anom and anom[-1][2] is None):     # 이상행동 경보 시작·해제 시각 기록
+                anom.append([t, extra["경보"], None]) if extra.get("경보") else anom[-1].__setitem__(2, t)
+        if gt is not None:
+            gb = gt.get(i + 1, np.zeros((0, 4))); hit = match(b, gb); n_gt = len(gb)
+            acc = max(0.0, 1 - abs(len(b) - n_gt) / max(n_gt, 1))
+            gstat[0] += hit; gstat[1] += n_gt; gstat[2] += 1; gstat[3] += acc
+            extra["정답"] = {"실제": n_gt, "탐지": len(b), "탐지율": hit / max(n_gt, 1), "정확도": acc,
+                           "평균 탐지율": gstat[0] / max(gstat[1], 1), "평균 정확도": gstat[3] / gstat[2]}
         cells = [(d, n, poly) for d, (_, n, poly) in zip(sm, cells)]
         maxd = float(sm.max()) if len(sm) else 0.0
         on, cur, held = alarm.update(t, maxd, n_in)
-        img = draw(fr, b, cells, n_in, floor, cur, on, held, t, a, bg)
+        img = draw(fr, b, cells, n_in, floor, cur, on, held, t, a, bg, extra)
         if vw is None:                                             # 첫 화면 크기로 저장기 생성
             H, W = img.shape[0] // 2 * 2, img.shape[1] // 2 * 2    # mp4 코덱은 가로·세로가 짝수여야 함
             vw = cv2.VideoWriter(str(out), cv2.VideoWriter_fourcc(*"mp4v"), fps, (W, H))
@@ -441,6 +495,10 @@ def main():
         if i % int(fps * 5) == 0:
             print(f"  {t:6.1f}초 처리 중 (머리 {len(b)}명, 최대 ㎡당 {maxd:.2f}명)")
     vw.release(); alarm.save()
+    if watch:
+        print("이상행동 경보:", "; ".join(f"{s0:.1f}초 {k} → {'끝까지' if e is None else f'{e:.1f}초'}" for s0, k, e in anom) or "없음")
+    if gt is not None:
+        print(f"정답 비교 (영상 전체): 탐지율 {gstat[0] / max(gstat[1], 1):.1%}, 인원 정확도 평균 {gstat[3] / max(gstat[2], 1):.1%}")
     print(f"영상 저장: {out} ({i}프레임)")
 
 

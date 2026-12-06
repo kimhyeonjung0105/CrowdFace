@@ -15,6 +15,7 @@ datas = [(str(P / "src" / f"{m}.py"), "src") for m in RUNTIME]
 datas += [(str(P / "models/head_general_m.pt"), "models"), (str(P / "models/yolo11n.pt"), "models"),
           (str(P / "refs/DM-Count/models.py"), "refs/DM-Count"),
           (str(P / "refs/DM-Count/pretrained_models/model_qnrf.pth"), "refs/DM-Count/pretrained_models")]
+datas += [(str(P / "docs/사용설명서.md"), "docs")] + [(str(f), "docs/figs/manual") for f in sorted((P / "docs/figs/manual").glob("*.png"))]   # 앱의 '사용 설명서' 탭
 binaries, hidden = [], list(RUNTIME) + collect_submodules("ultralytics") + ["scipy.optimize", "torchvision", "csv", "argparse"]
 for pkg in ["gradio", "gradio_client", "safehttpx", "groovy", "imageio_ffmpeg"]:
     d, b, h = collect_all(pkg); datas += d; binaries += b; hidden += h

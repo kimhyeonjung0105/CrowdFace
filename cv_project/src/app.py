@@ -178,8 +178,23 @@ def device_note():
                    "'앞부분만 처리'로 짧게 먼저 해 보세요.")
 
 
+MANUAL_DIR = ROOT / "docs"                     # exe판은 _internal/docs (packaging/crowdface.spec에서 같이 넣음)
+
+
+def manual_md():
+    """docs/사용설명서.md를 읽어 그림 경로를 앱이 보여 줄 수 있는 주소로 바꿈 (그림 폴더는 allowed_paths에 등록)"""
+    import urllib.parse
+    f = MANUAL_DIR / "사용설명서.md"
+    if not f.exists():
+        return "사용 설명서 파일(docs/사용설명서.md)을 찾지 못했습니다."
+    md = f.read_text(encoding="utf-8")
+    fig = (MANUAL_DIR / "figs/manual").as_posix()
+    return re.sub(r"\]\(figs/manual/([^)]+)\)",
+                  lambda m: "](/gradio_api/file=" + urllib.parse.quote(f"{fig}/{m.group(1)}") + ")", md)
+
+
 GUIDE = """
-# 설명서
+# 시스템 설명
 
 ## 1. 무엇을 하는 프로그램인가
 - **목표**: 높은 곳에 고정한 CCTV 영상에서 사람 **머리**를 찾아 인원을 세고, 바닥 넓이로 나눠 **㎡당 인원**을 구해 인파 사고 위험을 미리 알립니다.
@@ -264,14 +279,15 @@ def build():
         with gr.Sidebar(label="메뉴", width=220):
             gr.Markdown("### CrowdFace")
             b_main = gr.Button("🏠 메인 (영상 분석)", variant="primary")
-            b_guide = gr.Button("📖 설명서", variant="secondary")
+            b_manual = gr.Button("📖 사용 설명서", variant="secondary")
+            b_guide = gr.Button("🔬 시스템 설명", variant="secondary")
             gr.Markdown(note.replace("실행 장치: ", "실행 장치<br>"))
 
         with gr.Column(visible=True) as main_page:
             gr.Markdown("# CrowdFace — 머리를 세어 인파 사고를 미리 알린다\n"
                         "높은 곳에 고정한 CCTV 영상을 올리면, 직접 학습한 머리 탐지 모델(YOLO11m)로 인원을 세고 "
                         "바닥 2m 칸마다 ㎡당 인원을 구해 같은 단계가 5초 이어지면 경보합니다. "
-                        "처음이면 왼쪽 메뉴의 **설명서**를 먼저 보세요.")
+                        "처음이면 왼쪽 메뉴의 **사용 설명서**를 먼저 보세요.")
             base, pts = gr.State(None), gr.State([])
             with gr.Row():
                 with gr.Column(scale=1):
@@ -304,13 +320,16 @@ def build():
                     csvf = gr.File(label="경보 기록 (csv)")
                     log = gr.Textbox(label="처리 기록", lines=12, max_lines=20)
 
+        with gr.Column(visible=False) as manual_page:
+            gr.Markdown(manual_md())
         with gr.Column(visible=False) as guide_page:
             gr.Markdown(GUIDE)
 
-        show = lambda m: (gr.update(visible=m), gr.update(visible=not m),
-                          gr.update(variant="primary" if m else "secondary"), gr.update(variant="secondary" if m else "primary"))
-        b_main.click(lambda: show(True), None, [main_page, guide_page, b_main, b_guide])
-        b_guide.click(lambda: show(False), None, [main_page, guide_page, b_main, b_guide])
+        pages, btns = [main_page, manual_page, guide_page], [b_main, b_manual, b_guide]
+        def show(k):
+            return [gr.update(visible=i == k) for i in range(3)] + [gr.update(variant="primary" if i == k else "secondary") for i in range(3)]
+        for k, btn in enumerate(btns):
+            btn.click(lambda k=k: show(k), None, pages + btns)
         video.change(first_frame, video, [img, base, pts, msg])
         img.select(click, [base, pts], [img, pts, msg])
         again.click(reset, base, [img, pts, msg])
@@ -327,4 +346,4 @@ if __name__ == "__main__":
         r = run(v, list(zip(p[0::2], p[1::2])), w_, d_, list(LEVELS)[0], sec, True, True, progress=lambda *a, **k: None)
         print(r[2]); print("SELFTEST OK", r[0], r[1]); sys.exit(0)
     print("CrowdFace 앱을 시작합니다. 브라우저가 열리지 않으면 http://127.0.0.1:7860 을 여세요. (이 창을 닫으면 종료)")
-    build().queue().launch(server_name="127.0.0.1", inbrowser="--no-browser" not in sys.argv, allowed_paths=[str(OUTDIR)])
+    build().queue().launch(server_name="127.0.0.1", inbrowser="--no-browser" not in sys.argv, allowed_paths=[str(OUTDIR), str(MANUAL_DIR / "figs")])

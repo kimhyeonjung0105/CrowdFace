@@ -6,6 +6,8 @@ COCO로 학습된 **전신 탐지 YOLO**(기존 기능)를, 같은 학습 코드
 
 **코드와 설명은 [`cv_project/`](cv_project/) 폴더에 있습니다 → [README](cv_project/README.md)**
 
+**📖 프로그램 사용 설명서 (그림 포함) → [cv_project/docs/사용설명서.md](cv_project/docs/사용설명서.md)**
+
 | 처음 보는 시부야 CCTV (HT21-03, 한 화면 평균 258명) | 인원 오차 (MAE) | 재현율 |
 |---|---|---|
 | 전신 YOLO (기존 기능) | 241명 | - |

@@ -275,7 +275,9 @@ def build():
             base, pts = gr.State(None), gr.State([])
             with gr.Row():
                 with gr.Column(scale=1):
-                    video = gr.Video(label="① 영상 올리기", sources=["upload"])
+                    # gr.Video는 브라우저가 재생 못 하는 형식(mp4v·avi 등)이면 'Video not playable'로 값을 지움 → 파일로 받음
+                    video = gr.File(label="① 영상 올리기 (mp4·avi·mov·mkv)", file_types=[".mp4", ".avi", ".mov", ".mkv"],
+                                    type="filepath", height=140)
                     with gr.Row():
                         w = gr.Textbox(label="③ 가로 길이 1→2 (m)", placeholder="예: 10  (비우면 10)",
                                        info="1번→2번 점의 실제 길이")

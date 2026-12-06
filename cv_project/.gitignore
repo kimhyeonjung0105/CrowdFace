@@ -47,3 +47,5 @@ results/overnight/running.pid
 .claude/
 # 스톡 영상(Pexels) 캡처 모음 이미지
 results/web/*.jpg
+# 이 PC 작업 안내서 (AI 도우미용, 개발 기록 전체는 dev-full 태그)
+CLAUDE.md

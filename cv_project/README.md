@@ -126,6 +126,29 @@ python src\crowd_alarm.py data\street.mp4 results\alarm.mp4
 - 프레임 폴더 옆에 `gt/gt.txt` 정답이 있으면 화면에 실제 인원·재현율·인원 정확도도 함께 표시합니다.
 - 기존 기능 X(전신 탐지)만 보려면: `python src\yolo_person.py in.jpg out.jpg 1920`
 
+### 브라우저 앱 (영상 올리기 화면)
+
+```
+python src\app.py        → 브라우저가 열림 (http://127.0.0.1:7860)
+```
+
+- 왼쪽 메뉴: **메인**(영상 분석) · **설명서**(시스템 설명·사용법·성능·한계)
+- 순서: ① 영상 올리기 → ② 첫 장면에서 바닥 네 점 클릭 → ③ 실제 가로·세로(m) → ④ 실행
+  - 바닥·길이를 비워 두면 화면 아래쪽 사다리꼴과 가로 10m·세로 20m를 임의로 씁니다. 이때 ㎡당 인원은 참고용입니다.
+- 결과 영상(브라우저 재생용 H.264)과 경보 기록 csv가 화면에 나오고, `results/app_results/`에도 저장됩니다.
+- 내부에서는 `crowd_alarm.py`를 그대로 호출합니다.
+
+**exe로 만들기 (Windows, 파이썬 없는 PC용)**
+
+```
+pip install pyinstaller
+pyinstaller packaging\crowdface.spec --noconfirm     → dist\CrowdFace\CrowdFace.exe
+```
+
+- `models/head_general_m.pt`, `models/yolo11n.pt`, `refs/DM-Count`가 있어야 빌드됩니다.
+- 결과는 **폴더째**(약 3.7GB, GPU용 torch 포함) 배포합니다. `CrowdFace.exe` 옆의 `_internal` 폴더가 있어야 실행됩니다.
+- NVIDIA GPU가 있으면 GPU, 없으면 CPU로 자동 실행됩니다. CPU는 약 6배 느려서, 이때는 '앞 10초만 처리'가 기본값입니다.
+
 ## 최종 모델 다시 학습하기
 
 데이터를 받은 뒤(위 데이터셋 표) 순서대로 실행합니다. RTX 4070 기준 학습 약 6시간입니다.
@@ -146,6 +169,7 @@ python src\train_final.py 30 960 2      # → models/head_general_m.pt
 ```
 cv_project/
 ├─ src/
+│  ├─ app.py                  브라우저 앱 (영상 올리기 → crowd_alarm 실행 → 결과 영상·csv), exe 빌드는 packaging/crowdface.spec
 │  ├─ crowd_alarm.py          최종 시스템 (머리 탐지 → 바닥 원근 변환 → 2m 칸 밀도 → 5초 경보)
 │  ├─ alarm_addons.py         밀도 지도 전환(DMSwitch) · 이상행동 보조 경보(AnomalyWatch)
 │  ├─ homography.py           원근 변환 직접 구현 (점 4쌍 → 연립방정식)

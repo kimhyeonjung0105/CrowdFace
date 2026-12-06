@@ -6,3 +6,5 @@ numpy
 pillow
 reportlab      # make_report.py (PDF)
 matplotlib     # make_report.py (그래프)
+gradio            # src/app.py 브라우저 앱
+imageio-ffmpeg    # 결과 영상을 브라우저 재생용 H.264로

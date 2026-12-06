@@ -49,3 +49,8 @@ results/overnight/running.pid
 results/web/*.jpg
 # 이 PC 작업 안내서 (AI 도우미용, 개발 기록 전체는 dev-full 태그)
 CLAUDE.md
+
+# exe 빌드 결과 (packaging/crowdface.spec, 3.7GB)
+build/
+dist/
+results/app_results/
